@@ -1,0 +1,13 @@
+<Solution>
+  <!-- WinUI 3 se compila para una arquitectura concreta: no existe "Any CPU". -->
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/ArkanoBot.App/ArkanoBot.App.csproj">
+      <Platform Solution="Debug|x64" Project="x64" />
+    </Project>
+  </Folder>
+</Solution>

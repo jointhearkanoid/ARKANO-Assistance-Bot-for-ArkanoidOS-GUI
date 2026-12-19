@@ -1,0 +1,5 @@
+# Los .reg del bot se guardan tal cual (sin convertir finales de línea ni codificación).
+*.reg -text
+*.deskthemepack binary
+*.ico binary
+*.png binary

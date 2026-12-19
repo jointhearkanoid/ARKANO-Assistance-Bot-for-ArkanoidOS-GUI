@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows 10 1809 (17763) es la versión mínima de WinUI 3. -->
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>ArkanoBot</RootNamespace>
+    <AssemblyName>ARKANO</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Desarrollo: dotnet build -p:ArkanoDevNoElevation=true para probar la interfaz sin UAC. -->
+    <ApplicationManifest Condition="'$(ArkanoDevNoElevation)' == 'true'">app.dev.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\ArkanoBot.ico</ApplicationIcon>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'x86'">win-x86</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- App sin empaquetar (sin MSIX ni Microsoft Store) y autocontenida: se distribuye con Inno Setup
+         y no necesita que el usuario instale .NET ni el Windows App SDK. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <!-- PowerShell usa reflexión: no recortar ensamblados. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
+
+    <Version>1.0.0</Version>
+    <Product>ARKANO Assistance Bot for ArkanoidOS</Product>
+    <Company>HELIOS Tech Labs</Company>
+    <Copyright>© HELIOS Tech Labs. Licencia Apache 2.0.</Copyright>
+    <Description>ARKANO Assistance Bot for ArkanoidOS (GUI)</Description>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PowerShellSdkVersion>7.6.11</PowerShellSdkVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <!-- Sin "contentFiles": sus módulos se copian con el destino ArkanoCopyPowerShellModules (más abajo). -->
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="$(PowerShellSdkVersion)" ExcludeAssets="contentFiles" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Motor del bot de consola (sincronizado con tools\Sync-Bot.ps1) -->
+    <Content Include="Bot\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- El motor de PowerShell alojado busca sus módulos integrados (Microsoft.PowerShell.Management,
+       Utility, Security, CimCmdlets...) en $PSHOME\Modules, es decir, junto al ejecutable. El paquete
+       los deja en runtimes\win\...\Modules: se copian a la carpeta correcta al compilar y al publicar. -->
+  <Target Name="ArkanoCopyPowerShellModules" AfterTargets="Build;Publish">
+    <PropertyGroup>
+      <_ArkanoPsModulesSource>$(NuGetPackageRoot)microsoft.powershell.sdk\$(PowerShellSdkVersion)\contentFiles\any\any\runtimes\win\lib\net10.0\Modules\</_ArkanoPsModulesSource>
+      <_ArkanoPsModulesTarget Condition="'$(PublishDir)' != '' and '$(_IsPublishing)' == 'true'">$(PublishDir)Modules\</_ArkanoPsModulesTarget>
+      <_ArkanoPsModulesTarget Condition="'$(_ArkanoPsModulesTarget)' == ''">$(OutDir)Modules\</_ArkanoPsModulesTarget>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ArkanoPsModuleFiles Include="$(_ArkanoPsModulesSource)**\*" />
+    </ItemGroup>
+    <Error Condition="'@(_ArkanoPsModuleFiles)' == ''" Text="No se encontraron los módulos de PowerShell en $(_ArkanoPsModulesSource)." />
+    <Copy SourceFiles="@(_ArkanoPsModuleFiles)"
+          DestinationFiles="@(_ArkanoPsModuleFiles->'$(_ArkanoPsModulesTarget)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
