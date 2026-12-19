@@ -24,6 +24,7 @@ $script:Context = @{
     BackupDir        = $null
     DownloadDir      = $null
     DryRun           = $false
+    HostMode         = 'Console'   # Console | Gui
     SystemInfo       = $null
     RestorePointAsked = $false
     UserAgent        = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ARKANO-Assistance-Bot/1.0'
@@ -35,13 +36,15 @@ function Initialize-Arkano {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)][string]$Root,
-        [switch]$DryRun
+        [switch]$DryRun,
+        [switch]$Gui
     )
     $ctx = $script:Context
     $ctx.Root      = $Root
     $ctx.AssetsDir = Join-Path $Root 'src\assets'
     $ctx.DataDir   = Join-Path $Root 'src\data'
     $ctx.DryRun    = [bool]$DryRun
+    $ctx.HostMode  = $(if ($Gui) { 'Gui' } else { 'Console' })
 
     $programData = $env:ProgramData
     if (-not $programData) { $programData = Join-Path $env:SystemDrive 'ProgramData' }
@@ -466,7 +469,7 @@ function Invoke-ArkanoDownload {
 # ---------------------------------------------------------------------------
 # Ejecuta un programa de consola mostrando su salida en la ventana actual. Devuelve el código de salida.
 function Invoke-ArkanoConsoleTool {
-    param([Parameter(Mandatory = $true)][string]$FilePath, [string[]]$Arguments = @())
+    param([Parameter(Mandatory = $true)][string]$FilePath, [string[]]$Arguments = @(), [switch]$Interactive)
     $display = ('{0} {1}' -f $FilePath, ($Arguments -join ' ')).Trim()
     if ($script:Context.DryRun) {
         Write-Arkano "[SIMULACIÓN] Se ejecutaría: $display" -Type Muted
@@ -474,25 +477,85 @@ function Invoke-ArkanoConsoleTool {
         return 0
     }
     Write-ArkanoLog "Ejecutando: $display"
-    # El programa hereda la consola (sin redirección): su salida no se mezcla con el valor de
-    # retorno, las herramientas que escriben en UTF-16 (sfc, dism) se ven bien y las barras de
-    # progreso se actualizan en una sola línea. También permite herramientas interactivas (diskpart).
     $quoted = foreach ($a in $Arguments) {
         if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
     }
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = $FilePath
     $psi.Arguments = (@($quoted) -join ' ')
+    $gui = ($script:Context.HostMode -eq 'Gui')
+    if ($gui -and $Interactive) {
+        # Herramientas interactivas (diskpart) desde la GUI: en su propia ventana de consola.
+        $psi.UseShellExecute = $true
+        try { [void][Diagnostics.Process]::Start($psi); return 0 }
+        catch { Write-Arkano "No pude ejecutar ${FilePath}: $($_.Exception.Message)" -Type Error; return -1 }
+    }
     $psi.UseShellExecute = $false
+    if (-not $gui) {
+        # Consola: el programa hereda la consola (sin redirección): su salida no se mezcla con el valor
+        # de retorno, las herramientas que escriben en UTF-16 (sfc, dism) se ven bien y las barras de
+        # progreso se actualizan en una sola línea. También permite herramientas interactivas (diskpart).
+        try {
+            $proc = [Diagnostics.Process]::Start($psi)
+            $proc.WaitForExit()
+            $code = $proc.ExitCode
+        } catch {
+            Write-Arkano "No pude ejecutar ${FilePath}: $($_.Exception.Message)" -Type Error
+            $code = -1
+        }
+        Write-Host ''
+        Write-ArkanoLog "Código de salida de ${FilePath}: $code"
+        return [int]$code
+    }
+
+    # GUI (sin consola): se redirige la salida sin abrir ventanas. Cada línea se reenvía con
+    # Write-Host y las líneas que se reescriben con un retorno de carro (porcentajes de sfc,
+    # dism o chkdsk) se reenvían como progreso. sfc escribe en UTF-16 al redirigirse: se detecta.
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+    $oem = [Text.Encoding]::UTF8
+    try { $oem = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage) } catch { }
+    $psi.StandardErrorEncoding = $oem
+    $activity = [IO.Path]::GetFileNameWithoutExtension($FilePath)
     try {
         $proc = [Diagnostics.Process]::Start($psi)
+        $errTask = $proc.StandardError.ReadToEndAsync()
+        $stream = $proc.StandardOutput.BaseStream
+        $buffer = New-Object byte[] 4096
+        $decoder = $null; $encoding = $null
+        $line = New-Object Text.StringBuilder
+        $pendingCr = $false
+        while (($n = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+            if (-not $decoder) {
+                $encoding = $oem
+                if ($n -ge 2 -and $buffer[1] -eq 0) { $encoding = [Text.Encoding]::Unicode }
+                $decoder = $encoding.GetDecoder()
+            }
+            $chars = New-Object char[] ($encoding.GetMaxCharCount($n))
+            $count = $decoder.GetChars($buffer, 0, $n, $chars, 0)
+            for ($i = 0; $i -lt $count; $i++) {
+                $ch = $chars[$i]
+                if ($ch -eq [char]10) { Write-Host $line.ToString(); [void]$line.Clear(); $pendingCr = $false; continue }
+                if ($ch -eq [char]13) { $pendingCr = $true; continue }
+                if ($pendingCr) {
+                    $text = $line.ToString().Trim()
+                    if ($text) { Write-Progress -Activity $activity -Status $text }
+                    [void]$line.Clear(); $pendingCr = $false
+                }
+                [void]$line.Append($ch)
+            }
+        }
+        if ($line.Length -gt 0) { Write-Host $line.ToString() }
         $proc.WaitForExit()
         $code = $proc.ExitCode
+        $err = $errTask.Result
+        if ($err -and $err.Trim()) { foreach ($l in ($err -split "`r?`n")) { if ($l.Trim()) { Write-Host $l } } }
+        Write-Progress -Activity $activity -Completed
     } catch {
         Write-Arkano "No pude ejecutar ${FilePath}: $($_.Exception.Message)" -Type Error
         $code = -1
     }
-    Write-Host ''
     Write-ArkanoLog "Código de salida de ${FilePath}: $code"
     return [int]$code
 }
@@ -521,7 +584,9 @@ function Invoke-ArkanoNative {
     $out = $proc.StandardOutput.ReadToEnd()
     $proc.WaitForExit()
     $err = $errTask.Result
-    Write-ArkanoLog ("Proceso '{0} {1}' terminó con código {2}" -f $FilePath, $Arguments, $proc.ExitCode)
+    # Las claves de producto no se guardan en el registro (log): sólo sus 5 últimos caracteres.
+    $logArgs = $Arguments -replace '(?i)(/inpkey:)[A-Z0-9]{5}(-[A-Z0-9]{5}){3}-', '$1XXXXX-XXXXX-XXXXX-XXXXX-'
+    Write-ArkanoLog ("Proceso '{0} {1}' terminó con código {2}" -f $FilePath, $logArgs, $proc.ExitCode)
     return [pscustomobject]@{ ExitCode = $proc.ExitCode; Output = $out; Error = $err }
 }
 

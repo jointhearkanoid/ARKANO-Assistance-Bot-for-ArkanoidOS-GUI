@@ -15,7 +15,8 @@
                     CompactModeThresholdWidth="0"
                     ExpandedModeThresholdWidth="1200"
                     BackRequested="NavView_BackRequested"
-                    SelectionChanged="NavView_SelectionChanged">
+                    SelectionChanged="NavView_SelectionChanged"
+                    ItemInvoked="NavView_ItemInvoked">
 
         <NavigationView.AutoSuggestBox>
             <AutoSuggestBox x:Name="SearchBox" PlaceholderText="Buscar en ARKANO" QueryIcon="Find"

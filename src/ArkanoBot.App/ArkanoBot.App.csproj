@@ -55,6 +55,21 @@
     <Content Include="Bot\**\*.*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- El Windows App SDK combina app.manifest en obj\...\Manifests\app.manifest y no lo regenera al
+       cambiar entre app.manifest (requireAdministrator) y app.dev.manifest (asInvoker), ni siquiera con
+       Rebuild. Se recuerda qué manifiesto se usó y, si cambia, se borra el combinado para regenerarlo. -->
+  <Target Name="ArkanoResetMergedManifest" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <_ArkanoManifestMarker>$(IntermediateOutputPath)arkano.manifest.txt</_ArkanoManifestMarker>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_ArkanoManifestMarker)" Condition="Exists('$(_ArkanoManifestMarker)')">
+      <Output TaskParameter="Lines" PropertyName="_ArkanoPreviousManifest" />
+    </ReadLinesFromFile>
+    <RemoveDir Directories="$(IntermediateOutputPath)Manifests" Condition="'$(_ArkanoPreviousManifest)' != '$(ApplicationManifest)'" />
+    <Delete Files="$(IntermediateOutputPath)apphost.exe" Condition="'$(_ArkanoPreviousManifest)' != '$(ApplicationManifest)'" />
+    <WriteLinesToFile File="$(_ArkanoManifestMarker)" Lines="$(ApplicationManifest)" Overwrite="true" />
+  </Target>
+
   <!-- El motor de PowerShell alojado busca sus módulos integrados (Microsoft.PowerShell.Management,
        Utility, Security, CimCmdlets...) en $PSHOME\Modules, es decir, junto al ejecutable. El paquete
        los deja en runtimes\win\...\Modules: se copian a la carpeta correcta al compilar y al publicar. -->

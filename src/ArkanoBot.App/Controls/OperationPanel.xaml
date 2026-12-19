@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Panel común a todas las secciones: muestra la acción en curso, su progreso,
+     la salida en vivo del bot (o de la herramienta de Windows) y el resultado final. -->
+<UserControl
+    x:Class="ArkanoBot.Controls.OperationPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Spacing="8">
+        <InfoBar x:Name="ResultBar">
+            <InfoBar.ActionButton>
+                <Button x:Name="RebootButton" Content="Reiniciar ahora" Visibility="Collapsed" Click="Reboot_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+
+        <Border x:Name="ProgressCard" Style="{StaticResource ArkanoCardStyle}" Visibility="Collapsed">
+            <StackPanel Spacing="8">
+                <TextBlock x:Name="ProgressTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                <ProgressBar x:Name="Bar" IsIndeterminate="True" />
+                <TextBlock x:Name="ProgressDetail" Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Expander x:Name="OutputExpander" Visibility="Collapsed" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch" Header="Salida de la operación">
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ScrollViewer x:Name="OutputScroll" MaxHeight="320" HorizontalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="OutputText" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                               IsTextSelectionEnabled="True" TextWrapping="NoWrap" />
+                </ScrollViewer>
+                <Button Grid.Row="1" Click="CopyOutput_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                        <TextBlock Text="Copiar la salida" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Expander>
+    </StackPanel>
+</UserControl>
