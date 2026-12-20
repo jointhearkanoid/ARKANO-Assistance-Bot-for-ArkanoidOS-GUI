@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using ArkanoBot.Models;
@@ -32,6 +32,9 @@ public sealed class ArkanoBotService
     /// <summary>Mensajes que el bot escribe mientras trabaja (Write-Host / Write-Arkano).</summary>
     public event EventHandler<string>? MessageReceived;
 
+    /// <summary>Progreso de las herramientas del sistema (porcentajes de sfc, dism, chkdsk...).</summary>
+    public event EventHandler<string>? ProgressReceived;
+
     public bool IsReady => _initTask is { IsCompletedSuccessfully: true };
 
     /// <summary>Prepara el motor (una sola vez). Se puede llamar varias veces sin problema.</summary>
@@ -63,6 +66,9 @@ public sealed class ArkanoBotService
             Environment.SetEnvironmentVariable("PSModulePath", string.IsNullOrEmpty(modulePath) ? systemModules : $"{modulePath};{systemModules}");
         }
 
+        // Páginas de códigos OEM (850, 437...) para leer la salida de las herramientas de Windows.
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
         var iss = InitialSessionState.CreateDefault2();
         iss.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.Bypass;
         iss.ThreadOptions = PSThreadOptions.ReuseThread;
@@ -76,7 +82,7 @@ public sealed class ArkanoBotService
             foreach ($m in $Modules) {
                 Import-Module (Join-Path $Root "src\modules\$m.psm1") -Force -Global -DisableNameChecking
             }
-            Initialize-Arkano -Root $Root
+            Initialize-Arkano -Root $Root -Gui
             """;
         using var ps = PowerShell.Create();
         ps.Runspace = _runspace;
@@ -87,7 +93,31 @@ public sealed class ArkanoBotService
     }
 
     /// <summary>Ejecuta una función del bot y devuelve los objetos que produce.</summary>
-    public async Task<IReadOnlyList<PSObject>> InvokeAsync(string command, IDictionary? parameters = null, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<PSObject>> InvokeAsync(string command, IDictionary? parameters = null, CancellationToken cancellationToken = default) =>
+        InvokeCoreAsync(command, ps =>
+        {
+            ps.AddCommand(command);
+            if (parameters is not null)
+            {
+                ps.AddParameters(parameters);
+            }
+        }, cancellationToken);
+
+    /// <summary>
+    /// Ejecuta un script de PowerShell en el motor del bot (para consultas de datos). Los valores se
+    /// pasan como parámetros (bloque param() del script), nunca concatenados en el texto del script.
+    /// </summary>
+    public Task<IReadOnlyList<PSObject>> InvokeScriptAsync(string script, IDictionary? parameters = null, CancellationToken cancellationToken = default) =>
+        InvokeCoreAsync("script", ps =>
+        {
+            ps.AddScript(script, useLocalScope: true);
+            if (parameters is not null)
+            {
+                ps.AddParameters(parameters);
+            }
+        }, cancellationToken);
+
+    private async Task<IReadOnlyList<PSObject>> InvokeCoreAsync(string name, Action<PowerShell> build, CancellationToken cancellationToken)
     {
         await InitializeAsync().ConfigureAwait(false);
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -97,23 +127,41 @@ public sealed class ArkanoBotService
             {
                 using var ps = PowerShell.Create();
                 ps.Runspace = _runspace;
-                ps.AddCommand(command);
-                if (parameters is not null)
-                {
-                    ps.AddParameters(parameters);
-                }
+                build(ps);
+
+                // Write-Host -NoNewline llega en varios registros: se juntan hasta el fin de línea.
+                var pending = new System.Text.StringBuilder();
                 ps.Streams.Information.DataAdded += (s, e) =>
                 {
                     var record = ((PSDataCollection<InformationRecord>)s!)[e.Index];
-                    MessageReceived?.Invoke(this, record.MessageData?.ToString() ?? string.Empty);
+                    if (record.MessageData is HostInformationMessage { NoNewLine: true } partial)
+                    {
+                        pending.Append(partial.Message);
+                        return;
+                    }
+                    var text = pending.Append(record.MessageData?.ToString() ?? string.Empty).ToString();
+                    pending.Clear();
+                    MessageReceived?.Invoke(this, text);
+                };
+                ps.Streams.Progress.DataAdded += (s, e) =>
+                {
+                    var record = ((PSDataCollection<ProgressRecord>)s!)[e.Index];
+                    if (record.RecordType != ProgressRecordType.Completed && !string.IsNullOrWhiteSpace(record.StatusDescription))
+                    {
+                        ProgressReceived?.Invoke(this, record.StatusDescription);
+                    }
                 };
                 using var registration = cancellationToken.Register(() => ps.BeginStop(null, null));
                 var output = ps.Invoke();
+                if (pending.Length > 0)
+                {
+                    MessageReceived?.Invoke(this, pending.ToString());
+                }
                 if (output.Count == 0)
                 {
-                    ThrowIfErrors(ps, $"Error al ejecutar {command}");
+                    ThrowIfErrors(ps, $"Error al ejecutar {name}");
                 }
-                return (IReadOnlyList<PSObject>)output.ToList();
+                return (IReadOnlyList<PSObject>)output.Where(o => o is not null).ToList();
             }, cancellationToken).ConfigureAwait(false);
         }
         finally

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ArkanoBot.Views.Pages.PersonalizationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ArkanoBot.Controls"
+    xmlns:local="using:ArkanoBot.Views.Pages"
+    NavigationCacheMode="Enabled"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <StackPanel Margin="0,0,0,8">
+                <TextBlock Text="Personalización" Style="{StaticResource PageSectionStyle}" />
+                <TextBlock Text="Configurar el aspecto del sistema" Style="{StaticResource PageTitleStyle}" />
+            </StackPanel>
+
+            <controls:OperationPanel x:Name="Operation" />
+
+            <ContentControl x:Name="Actions" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="6">
+                    <!-- Colores y tema -->
+                    <TextBlock Text="Colores y tema" Style="{StaticResource GroupHeaderStyle}" />
+                    <controls:SettingRow Glyph="&#xE790;" Header="Modo de color"
+                                         Description="Oscuro o claro para las aplicaciones, la barra de tareas e Inicio. Se reinicia el Explorador de Windows.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox x:Name="ModeCombo" SelectedIndex="0" MinWidth="110">
+                                <x:String>Oscuro</x:String>
+                                <x:String>Claro</x:String>
+                            </ComboBox>
+                            <ComboBox x:Name="ScopeCombo" SelectedIndex="0" MinWidth="170">
+                                <x:String>Apps y sistema</x:String>
+                                <x:String>Sólo las apps</x:String>
+                                <x:String>Sólo barra de tareas e Inicio</x:String>
+                            </ComboBox>
+                            <Button Content="Aplicar" Click="ApplyMode_Click" />
+                        </StackPanel>
+                    </controls:SettingRow>
+                    <controls:SettingRow x:Name="TransparencyRow" Glyph="&#xF5EF;" Header="Efectos de transparencia"
+                                         Description="Ventanas y superficies ligeramente translúcidas (Acrylic y Mica).">
+                        <ToggleSwitch x:Name="TransparencyToggle" Toggled="Transparency_Toggled" MinWidth="0"
+                                      OnContent="Activados" OffContent="Desactivados" />
+                    </controls:SettingRow>
+
+                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsExpanded="False">
+                        <Expander.Header>
+                            <Grid ColumnSpacing="16" Padding="0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE771;" FontSize="20" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Color de énfasis" />
+                                    <TextBlock Text="Elige uno de la paleta de ArkanoidOS o un color personalizado." Style="{StaticResource SecondaryTextStyle}" />
+                                </StackPanel>
+                                <Border x:Name="AccentPreview" Grid.Column="2" Width="28" Height="28" CornerRadius="4"
+                                        BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" />
+                            </Grid>
+                        </Expander.Header>
+                        <StackPanel Spacing="12">
+                            <GridView x:Name="AccentGrid" SelectionMode="Single" SelectionChanged="AccentGrid_SelectionChanged">
+                                <GridView.ItemTemplate>
+                                    <DataTemplate x:DataType="local:AccentPreset">
+                                        <Border Width="44" Height="44" CornerRadius="4" Background="{x:Bind Brush}"
+                                                ToolTipService.ToolTip="{x:Bind Label}" />
+                                    </DataTemplate>
+                                </GridView.ItemTemplate>
+                            </GridView>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Color personalizado...">
+                                    <Button.Flyout>
+                                        <Flyout x:Name="ColorFlyout">
+                                            <StackPanel Spacing="8">
+                                                <ColorPicker x:Name="CustomColorPicker" IsAlphaEnabled="False" IsMoreButtonVisible="True" />
+                                                <Button Content="Usar este color" HorizontalAlignment="Right" Click="UseCustomColor_Click" />
+                                            </StackPanel>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                                <TextBlock x:Name="AccentHexText" VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas" />
+                            </StackPanel>
+                            <CheckBox x:Name="AccentStartCheck" Content="Mostrar el color en Inicio y en la barra de tareas" />
+                            <CheckBox x:Name="AccentTitleCheck" Content="Mostrar el color en las barras de título y los bordes de las ventanas" IsChecked="True" />
+                            <Button Content="Aplicar color de énfasis" Style="{StaticResource AccentButtonStyle}" Click="ApplyAccent_Click" />
+                        </StackPanel>
+                    </Expander>
+
+                    <!-- Temas -->
+                    <TextBlock Text="Temas oficiales de ArkanoidOS" Style="{StaticResource GroupHeaderStyle}" />
+                    <TextBlock x:Name="NoThemesText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
+                               Text="No encontré temas en la carpeta del bot." />
+                    <ItemsRepeater x:Name="ThemeList">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="6" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="local:FileChoice">
+                                <controls:SettingRow Glyph="&#xE91B;" Header="{x:Bind Name}" Description="Fondos de pantalla y colores del tema">
+                                    <Button Content="Aplicar" MinWidth="96" Tag="{x:Bind}" Click="ApplyTheme_Click" />
+                                </controls:SettingRow>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <!-- Inicio y barra de tareas -->
+                    <TextBlock Text="Inicio y barra de tareas" Style="{StaticResource GroupHeaderStyle}" />
+                    <controls:SettingRow Glyph="&#xE8BC;" Header="Sugerencias en Inicio"
+                                         Description="Desactiva &quot;Mostrar sugerencias ocasionalmente en Inicio&quot; y las recomendaciones de Windows 11.">
+                        <Button Content="Desactivar" MinWidth="96" Click="DisableSuggestions_Click" />
+                    </controls:SettingRow>
+                    <controls:SettingRow x:Name="TaskbarRow" Glyph="&#xE90E;" Header="Alineación de la barra de tareas"
+                                         Description="Iconos de la barra de tareas a la izquierda o en el centro (sólo ArkanoidOS 11).">
+                        <ComboBox x:Name="TaskbarCombo" MinWidth="140" SelectionChanged="Taskbar_SelectionChanged">
+                            <x:String>Izquierda</x:String>
+                            <x:String>Centro</x:String>
+                        </ComboBox>
+                    </controls:SettingRow>
+
+                    <!-- Fuente -->
+                    <TextBlock Text="Fuente del sistema" Style="{StaticResource GroupHeaderStyle}" />
+                    <Border Style="{StaticResource ArkanoCardStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock TextWrapping="Wrap"
+                                       Text="Reemplaza Segoe UI por otra fuente instalada en todo el sistema. Algunos programas pueden verse distintos; puedes volver a Segoe UI cuando quieras. Necesita cerrar sesión o reiniciar." />
+                            <AutoSuggestBox x:Name="FontBox" PlaceholderText="Busca una fuente instalada" QueryIcon="Find" MaxWidth="420"
+                                            HorizontalAlignment="Left" TextChanged="FontBox_TextChanged"
+                                            SuggestionChosen="FontBox_SuggestionChosen" Width="420" />
+                            <TextBlock x:Name="FontPreview" FontSize="20" Text="ARKANO Assistance Bot · Áá Éé Ññ 0123456789" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Aplicar fuente" Style="{StaticResource AccentButtonStyle}" Click="ApplyFont_Click" />
+                                <Button Content="Restaurar Segoe UI" Click="RestoreFont_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Rainmeter -->
+                    <TextBlock Text="Rainmeter" Style="{StaticResource GroupHeaderStyle}" />
+                    <controls:SettingRow x:Name="RainmeterRow" Glyph="&#xE9D9;" Header="Skins de Rainmeter"
+                                         Description="Comprobando si Rainmeter está instalado...">
+                        <Button x:Name="RainmeterButton" Content="Instalar un skin (.rmskin)..." IsEnabled="False" Click="InstallSkinFile_Click" />
+                    </controls:SettingRow>
+                    <ItemsRepeater x:Name="SkinList">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="6" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="local:FileChoice">
+                                <controls:SettingRow Glyph="&#xE9D9;" Header="{x:Bind Name}" Description="Skin incluido con ARKANO">
+                                    <Button Content="Instalar" MinWidth="96" Tag="{x:Bind}" Click="InstallSkin_Click" />
+                                </controls:SettingRow>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </ContentControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ArkanoBot.Views.Pages.BackupsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ArkanoBot.Controls"
+    xmlns:models="using:ArkanoBot.Models"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <Grid Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Text="Optimización" Style="{StaticResource PageSectionStyle}" />
+                    <TextBlock Text="Revertir ajustes aplicados" Style="{StaticResource PageTitleStyle}" />
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="OpenFolder_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE838;" FontSize="14" />
+                        <TextBlock Text="Abrir la carpeta" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Cada vez que aplicas un ajuste, ARKANO guarda los valores anteriores del Registro. Al revertir se restauran tal como estaban. Los servicios detenidos o el plan de energía no se revierten desde aquí." />
+
+            <controls:OperationPanel x:Name="Operation" />
+            <ProgressRing x:Name="LoadingRing" IsActive="True" HorizontalAlignment="Left" />
+            <TextBlock x:Name="EmptyText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
+                       Text="Todavía no hay copias de seguridad de ajustes." />
+
+            <ContentControl x:Name="Actions" HorizontalContentAlignment="Stretch">
+                <ItemsRepeater x:Name="BackupList">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="6" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:BackupItem">
+                            <controls:SettingRow Glyph="&#xE81C;" Header="{x:Bind Description}" Description="{x:Bind DateText}">
+                                <Button Content="Revertir" MinWidth="96" Tag="{x:Bind}" Click="Restore_Click" />
+                            </controls:SettingRow>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </ContentControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

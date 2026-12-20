@@ -60,10 +60,11 @@ src/ArkanoBot.App/
 - [x] Asistente de primer inicio (según el diseño de Figma)
 - [x] Panel de control con especificaciones del equipo
 - [x] Programas: catálogo, estado de instalación e instalación
-- [ ] Personalización
-- [ ] Optimización (con selector de entradas de cada `.reg` y reversión)
-- [ ] Caja de herramientas
-- [ ] Protección del sistema
+- [x] Personalización
+- [x] Optimización (con selector de entradas de cada `.reg`, reversión, programas de inicio y apps preinstaladas)
+- [x] Caja de herramientas (salida de sfc, dism, chkdsk, ipconfig... dentro de la app, sin ventanas de consola)
+- [x] Protección del sistema
+- [x] Probado como Administrador: SFC, aplicar un ajuste personalizado y revertirlo
 - [ ] Instalador (Inno Setup)
 
 ## Licencia

@@ -57,7 +57,7 @@ function Invoke-ArkanoChkdsk {
 
 function Invoke-ArkanoSfc {
     $code = Invoke-ArkanoConsoleTool -FilePath (Get-ArkanoSystemTool 'sfc.exe') -Arguments @('/scannow')
-    if ($code -eq 0) { return New-ArkanoResult -Success $true -Message 'SFC terminó. Revisa arriba el resumen del análisis.' }
+    if ($code -eq 0) { return New-ArkanoResult -Success $true -Message 'SFC terminó. Revisa el resumen del análisis en la salida de la herramienta.' }
     return New-ArkanoResult -Success $false -Message "SFC terminó con el código $code. Si encontró archivos que no pudo reparar, ejecuta DISM /RestoreHealth y luego SFC otra vez."
 }
 
@@ -71,6 +71,10 @@ function Invoke-ArkanoDism {
 }
 
 function Start-ArkanoDiskpart {
+    if ((Get-ArkanoContext).HostMode -eq 'Gui') {
+        $code = Invoke-ArkanoConsoleTool -FilePath (Get-ArkanoSystemTool 'diskpart.exe') -Interactive
+        return New-ArkanoResult -Success ($code -eq 0) -Message 'Abrí DISKPART en una ventana aparte. Escribe "help" para ver los comandos y "exit" para cerrarlo.'
+    }
     Write-Arkano 'Abriendo DISKPART. Escribe "help" para ver los comandos y "exit" para volver al bot.' -Type Warning
     [void](Invoke-ArkanoConsoleTool -FilePath (Get-ArkanoSystemTool 'diskpart.exe'))
     return New-ArkanoResult -Success $true -Message 'Sesión de DISKPART finalizada.'
