@@ -38,6 +38,24 @@ public sealed partial class ToolboxPage : Page
     {
         InitializeComponent();
         Operation.BusyChanged += (_, _) => Actions.IsEnabled = !Operation.IsBusy;
+        Operation.RecentTag = "Toolbox";
+        Operation.RecentCommands = new Dictionary<string, (string, string)>
+        {
+            ["Invoke-ArkanoChkdsk"] = ("CHKDSK", "\uEDA2"),
+            ["Invoke-ArkanoSfc"] = ("SFC (System File Checker)", "\uE9F5"),
+            ["Invoke-ArkanoDism"] = ("DISM", "\uE90F"),
+            ["Start-ArkanoDiskpart"] = ("DISKPART", "\uE756"),
+            ["Start-ArkanoCleanmgr"] = ("Liberar espacio en disco", "\uE74D"),
+            ["Clear-ArkanoTempFiles"] = ("Limpiar archivos temporales", "\uE7C3"),
+            ["Format-ArkanoDrive"] = ("Formatear unidades", "\uE88E"),
+            ["Show-ArkanoIpConfig"] = ("Conoce tu IP", "\uE968"),
+            ["Get-ArkanoPublicIp"] = ("IP pública", "\uE774"),
+            ["Clear-ArkanoDnsCache"] = ("Limpiar la caché del DNS", "\uE895"),
+            ["Test-ArkanoPing"] = ("Ping de la red", "\uE703"),
+            ["Invoke-ArkanoWinSAT"] = ("Benchmark del PC (WinSAT)", "\uEC4A"),
+            ["Start-ArkanoDriversCloud"] = ("Controladores: DriversCloud", "\uE7F8"),
+            ["Start-ArkanoIntelDsa"] = ("Controladores: Intel DSA", "\uE950"),
+        };
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

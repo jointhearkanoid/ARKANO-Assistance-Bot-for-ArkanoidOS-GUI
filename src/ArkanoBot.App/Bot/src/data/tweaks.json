@@ -1,8 +1,18 @@
 {
-  "_comment": "Catálogo de ajustes de optimización. 'files': nombre de un archivo de src/assets/reg_files, u objeto { file, optional, label } (los opcionales no se aplican en el modo 'Aplicar todo'). 'flags': entradas que se señalan en el selector con su motivo; NO se eliminan. key = texto contenido en la ruta de la clave, name = nombre del valor ('*' = cualquiera, '' = clave borrada). defaultSelected = si se marca por defecto en el modo personalizado; offIfStore = desmarcar si la Microsoft Store está presente. risk: bajo | medio | alto. postActions: stopServices, disableTasks, powerPlan, defenderRealtimeOff. followUp: startupManager, bloatRemoval.",
+  "_comment": "Catálogo de ajustes de optimización. 'files': nombre de un archivo de src/assets/reg_files, u objeto { file, optional, label } (los opcionales no se aplican en el modo 'Aplicar todo'). 'flags': entradas que se señalan en el selector con su motivo; NO se eliminan. key = texto contenido en la ruta de la clave, name = nombre del valor ('*' = cualquiera, '' = clave borrada). defaultSelected = si se marca por defecto en el modo personalizado; offIfStore = desmarcar si la Microsoft Store está presente. risk: bajo | medio | alto. postActions: stopServices, disableTasks, powerPlan, defenderRealtimeOff. followUp: startupManager, bloatRemoval. category: id de la lista categories (agrupa los ajustes en la GUI).",
+  "categories": [
+    { "id": "performance", "name": "Rendimiento", "glyph": "E945", "description": "Energía, servicios y ajustes generales para que el sistema responda más rápido." },
+    { "id": "games", "name": "Juegos", "glyph": "E7FC", "description": "Prioridad para los juegos, Game Bar, Game DVR y servicios de Xbox." },
+    { "id": "background", "name": "Inicio y segundo plano", "glyph": "E7E8", "description": "Apps que se inician con Windows o se ejecutan en segundo plano, y bloatware." },
+    { "id": "privacy", "name": "Privacidad y telemetría", "glyph": "E72E", "description": "Telemetría, diagnósticos, sincronización y ubicación." },
+    { "id": "network", "name": "Internet", "glyph": "E774", "description": "Ajustes de la conexión a Internet." },
+    { "id": "interface", "name": "Interfaz y extras", "glyph": "E771", "description": "Transparencia, cursor del mouse y menú contextual." },
+    { "id": "security", "name": "Seguridad", "glyph": "EA18", "description": "Windows Defender y el centro de seguridad. ¡Úsalos con precaución!" }
+  ],
   "items": [
     {
       "id": "location-off",
+      "category": "privacy",
       "name": "Apagar el servicio de ubicación para tu cuenta y aplicaciones",
       "files": [ "Turn_Off_Location_service_for_your_account_and_apps.reg" ],
       "minBuild": 10240,
@@ -11,6 +21,7 @@
     },
     {
       "id": "games-priority",
+      "category": "games",
       "name": "Añadir prioridad en el Registro de Windows para los juegos",
       "files": [ "4. Priorizar juegos.reg" ],
       "minBuild": 7600,
@@ -19,6 +30,7 @@
     },
     {
       "id": "startup-reduce",
+      "category": "background",
       "name": "Evitar que las aplicaciones innecesarias se autoinicien con el sistema",
       "files": [
         "Evitar apps innecesarias se inicien automáticamente.reg",
@@ -34,6 +46,7 @@
     },
     {
       "id": "gamebar-off",
+      "category": "games",
       "name": "Desactivar el Xbox Game Bar",
       "files": [
         "Desactivar la barra de juegos (opcional).reg",
@@ -45,6 +58,7 @@
     },
     {
       "id": "power-throttling-off",
+      "category": "performance",
       "name": "Desactivar la limitación de energía (Power Throttling)",
       "files": [ "10. Deshabilitar limitación de energía.reg" ],
       "minBuild": 16299,
@@ -59,6 +73,7 @@
     },
     {
       "id": "bloatware-off",
+      "category": "background",
       "name": "Deshabilitar Bloatware (apps no deseadas)",
       "files": [ "6. Deshabilitar Bloatware (apps no deseadas).reg" ],
       "minBuild": 10240,
@@ -71,6 +86,7 @@
     },
     {
       "id": "sync-off",
+      "category": "privacy",
       "name": "Desactivar la sincronización",
       "files": [ "2. Deshabilitar Sincronización.reg" ],
       "minBuild": 9200,
@@ -79,6 +95,7 @@
     },
     {
       "id": "gamedvr-off",
+      "category": "games",
       "name": "Desactivar el Game DVR (Xbox Game Bar, para grabar clips y capturar pantalla)",
       "files": [ "11. Desactivar Game DVR.reg" ],
       "minBuild": 10240,
@@ -87,6 +104,7 @@
     },
     {
       "id": "telemetry-soft",
+      "category": "privacy",
       "name": "Desactivar la telemetría (Modo suave)",
       "files": [ "3. Deshabilitar Telemetria.reg" ],
       "minBuild": 10240,
@@ -102,6 +120,7 @@
     },
     {
       "id": "fso-off",
+      "category": "games",
       "name": "Desactivar optimizaciones de pantalla completa para el Game DVR",
       "files": [ "9. Deshabilitar optimizaciones de pantalla completa.reg" ],
       "minBuild": 10240,
@@ -114,6 +133,7 @@
     },
     {
       "id": "background-soft",
+      "category": "background",
       "name": "Deshabilitar aplicaciones en segundo plano (Modo suave)",
       "files": [ "7. Deshabiliatr apps en segundo plano.reg" ],
       "minBuild": 10240,
@@ -125,6 +145,7 @@
     },
     {
       "id": "general-tweaks",
+      "category": "performance",
       "name": "Aplicar tweaks de rendimiento generales (priorizar reloj del sistema, mejorar tiempo de apagado, cierre de servicios previo a apagado, etc.)",
       "files": [ "Tweakes.reg" ],
       "minBuild": 7600,
@@ -143,6 +164,7 @@
     },
     {
       "id": "large-pages",
+      "category": "games",
       "name": "Habilitar paginaciones grandes para mejores niveles de FPS para juegos populares (Warframe, League of Legends, The Witcher 3 y GTA V)",
       "files": [ "fpsboost.reg" ],
       "minBuild": 7600,
@@ -151,6 +173,7 @@
     },
     {
       "id": "internet-optimize",
+      "category": "network",
       "name": "Optimizar la conexión a Internet (limitar las conexiones simultáneas permitidas, activar envío de datos no bloqueantes, etc.)",
       "files": [ "Internet.reg" ],
       "minBuild": 7600,
@@ -175,6 +198,7 @@
     },
     {
       "id": "mouse-tweaks",
+      "category": "interface",
       "name": "Personalizar la rapidez, fluidez y apariencia del cursor del mouse",
       "files": [ "mousefix.reg" ],
       "minBuild": 7600,
@@ -183,6 +207,7 @@
     },
     {
       "id": "rocket-boost",
+      "category": "performance",
       "name": "Aumentar tu rendimiento al 20% (ArkanoidOS Rocket Boost Mode)",
       "files": [ "aumenta un 20% de rendimiento.reg" ],
       "minBuild": 7600,
@@ -197,6 +222,7 @@
     },
     {
       "id": "search-off",
+      "category": "performance",
       "name": "Desactivar Windows Search",
       "files": [ "block search.reg" ],
       "minBuild": 7600,
@@ -206,6 +232,7 @@
     },
     {
       "id": "security-health-off",
+      "category": "security",
       "name": "Desactivar Windows Security Health Hub",
       "files": [ "block security health.reg" ],
       "minBuild": 15063,
@@ -215,6 +242,7 @@
     },
     {
       "id": "diagnostics-off",
+      "category": "privacy",
       "name": "Desactivar Servicios de diagnóstico",
       "files": [ "block diagnostic.reg" ],
       "minBuild": 7600,
@@ -225,6 +253,7 @@
     },
     {
       "id": "telemetry-aggressive",
+      "category": "privacy",
       "name": "Desactivar la telemetría (Modo AGRESIVO)",
       "files": [ "block telemetria 1.reg", "block telemetria 2.reg", "block telemetry pro.reg", "Disable Telemetry Services.reg", "telemetry block 3.reg" ],
       "minBuild": 7600,
@@ -251,6 +280,7 @@
     },
     {
       "id": "transparency-off",
+      "category": "interface",
       "name": "Desactivar efectos de transparencia",
       "files": [ "8. Deshabilitar Transparencia.reg" ],
       "minBuild": 10240,
@@ -260,6 +290,7 @@
     },
     {
       "id": "xbox-services-off",
+      "category": "games",
       "name": "Desactivar servicios de Xbox",
       "files": [ "Disable Xbox Services.reg" ],
       "minBuild": 10240,
@@ -272,6 +303,7 @@
     },
     {
       "id": "defender-off",
+      "category": "security",
       "name": "Desactivar Windows Defender (¡por completo!)",
       "files": [ "1 Disable UAC.reg", "Disable SmartScreen.reg", "Disable Windows Defender.reg" ],
       "minBuild": 7600,
@@ -290,6 +322,7 @@
     },
     {
       "id": "cpu-gpu-priority",
+      "category": "games",
       "name": "Establecer en ALTA la prioridad de la CPU y la GPU",
       "files": [ "poner prioridad alta gpu y cpu.reg" ],
       "minBuild": 7600,
@@ -299,6 +332,7 @@
     },
     {
       "id": "maps-manager-off",
+      "category": "privacy",
       "name": "Desactivar el Administrador de mapas descargados",
       "files": [ "quitar mapas descargados.reg" ],
       "minBuild": 10240,
@@ -311,6 +345,7 @@
     },
     {
       "id": "background-all-off",
+      "category": "background",
       "name": "Desactivar TODA la ejecución en segundo plano",
       "files": [ "quitar aplicaciones en segundo plano (toda las apps).reg" ],
       "minBuild": 10240,
@@ -327,6 +362,7 @@
     },
     {
       "id": "kill-not-responding-menu",
+      "category": "interface",
       "name": "Extra: añadir 'Kill all not responding tasks' al menú contextual del Escritorio",
       "files": [ "Add_Kill_all_not_responding_tasks_to_desktop_context_menu.reg" ],
       "minBuild": 7600,

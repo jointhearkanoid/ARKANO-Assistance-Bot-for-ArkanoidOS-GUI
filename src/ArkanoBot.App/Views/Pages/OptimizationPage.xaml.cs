@@ -10,11 +10,16 @@ public sealed partial class OptimizationPage : Page
 {
     private const string CatalogScript = """
         $si = (Get-ArkanoContext).SystemInfo
+        foreach ($c in @((Get-ArkanoData -Name 'tweaks').categories)) {
+            [pscustomobject]@{ Kind = 'Category'; Id = $c.id; Name = $c.name; Glyph = $c.glyph; Description = $c.description }
+        }
         foreach ($t in Get-ArkanoTweakCatalog) {
             $reason = Test-ArkanoTweakCompatibility -Tweak $t
             [pscustomobject]@{
+                Kind        = 'Tweak'
                 Id          = $t.id
                 Name        = $t.name
+                Category    = [string](Get-ArkanoProperty $t 'category')
                 Risk        = [string]$t.risk
                 Description = (@($t.description) -join ' ')
                 Compatible  = -not $reason
@@ -32,6 +37,41 @@ public sealed partial class OptimizationPage : Page
         InitializeComponent();
     }
 
+    /// <summary>Catálogo cargado (lo reutilizan las páginas de grupo y la búsqueda de recientes).</summary>
+    public static IReadOnlyList<TweakCategory> Categories { get; private set; } = [];
+
+    public static async Task<IReadOnlyList<TweakCategory>> LoadCatalogAsync()
+    {
+        if (Categories.Count > 0)
+        {
+            return Categories;
+        }
+        var output = await ArkanoBotService.Instance.InvokeScriptAsync(CatalogScript);
+        var tweaks = output.Where(o => o.Str("Kind") == "Tweak").Select(TweakItem.FromPSObject).ToList();
+        var categories = output.Where(o => o.Str("Kind") == "Category").Select(o => new TweakCategory
+        {
+            Id = o.Str("Id"),
+            Name = o.Str("Name"),
+            Glyph = char.ConvertFromUtf32(Convert.ToInt32(o.Str("Glyph"), 16)),
+            Description = o.Str("Description"),
+        }).ToList();
+        foreach (var t in tweaks)
+        {
+            var category = categories.FirstOrDefault(c => c.Id == t.Category);
+            if (category is null)
+            {
+                category = new TweakCategory { Id = "other", Name = "Otros", Glyph = "\uE712", Description = "Otros ajustes." };
+                categories.Add(category);
+            }
+            category.Tweaks.Add(t);
+        }
+        Categories = categories.Where(c => c.Tweaks.Count > 0).ToList();
+        return Categories;
+    }
+
+    public static TweakItem? FindTweak(string id) =>
+        Categories.SelectMany(c => c.Tweaks).FirstOrDefault(t => t.Id == id);
+
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
@@ -41,8 +81,7 @@ public sealed partial class OptimizationPage : Page
         }
         try
         {
-            var output = await ArkanoBotService.Instance.InvokeScriptAsync(CatalogScript);
-            TweakList.ItemsSource = output.Select(TweakItem.FromPSObject).ToList();
+            CategoryList.ItemsSource = await LoadCatalogAsync();
             _loaded = true;
         }
         catch (Exception ex)
@@ -57,11 +96,11 @@ public sealed partial class OptimizationPage : Page
         }
     }
 
-    private void Tweak_Click(object sender, RoutedEventArgs e)
+    private void Category_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: TweakItem tweak })
+        if (sender is Button { Tag: TweakCategory category })
         {
-            ShellPage.Current?.Navigate(typeof(TweakPage), tweak);
+            ShellPage.Current?.Navigate(typeof(TweakGroupPage), category);
         }
     }
 

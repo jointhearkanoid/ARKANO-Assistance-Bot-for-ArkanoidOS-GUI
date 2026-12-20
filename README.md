@@ -37,12 +37,25 @@ La carpeta `src/ArkanoBot.App/Bot` contiene una copia del bot de consola. Cuando
 .\tools\Sync-Bot.ps1 -BotPath 'C:\ruta\al\ARKANO-Assistance-Bot'
 ```
 
+### Crear el instalador
+El instalador se genera con [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e`). El script publica la app en Release para cada arquitectura, quita los idiomas de WinUI que no se usan, comprueba que no falte nada y compila `installer/ARKANO.iss`:
+
+```powershell
+.\tools\Build-Installer.ps1                      # x64, ARM64 y x86
+.\tools\Build-Installer.ps1 -Architectures x64   # sólo una arquitectura
+.\tools\Build-Installer.ps1 -SkipInstaller       # sólo publicar (sin Inno Setup)
+```
+
+Los instaladores quedan en `artifacts/installer/ARKANO-Setup-<versión>-<arquitectura>.exe`. Se instalan para todos los usuarios en `Program Files\ARKANO Assistance Bot`, con acceso en el menú Inicio (y en el escritorio, si se elige). Al desinstalar se conservan las copias de seguridad del Registro (`%ProgramData%\ARKANO`) para poder revertir los ajustes.
+
 ## Estructura
 
 ```
 ArkanoBot.slnx
 nuget.config                       Origen de paquetes (nuget.org)
 tools/Sync-Bot.ps1                 Copia el bot de consola dentro de la app
+tools/Build-Installer.ps1          Publica la app y genera los instaladores
+installer/ARKANO.iss               Script de Inno Setup
 src/ArkanoBot.App/
   App.xaml, MainWindow.xaml        Aplicación y ventana (Mica / Acrylic, barra de título propia)
   Styles/Brand.xaml                Colores e identidad de ARKANO

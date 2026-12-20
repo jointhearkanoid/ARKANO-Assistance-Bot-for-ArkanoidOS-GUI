@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using ArkanoBot.Models;
 using ArkanoBot.Services;
 using Microsoft.UI.Xaml;
@@ -39,6 +39,9 @@ public sealed partial class TweakPage : Page
     private readonly List<TweakEntry> _entries = [];
     private string _followUp = string.Empty;
     private bool _tamper;
+    private bool _updating;
+    private bool _customSelectionReady;
+    private readonly Dictionary<int, bool> _customSelection = [];
 
     public TweakPage()
     {
@@ -134,15 +137,7 @@ public sealed partial class TweakPage : Page
             }
         }
         GroupList.ItemsSource = _groups;
-
-        var fullCount = _entries.Count(x => !x.Optional);
-        var files = _groups.Where(g => !g.Optional).Select(g => g.File).ToList();
-        FullSummaryText.Text = $"Se aplicarán las {fullCount} entradas de {string.Join(", ", files)}."
-            + (_groups.Any(g => g.Optional) ? " Los extras opcionales de ARKANO sólo se aplican si los eliges en \"Personalizar\"." : string.Empty);
-        var flagged = _entries.Where(x => x.Flagged && !x.Optional).ToList();
-        FlaggedList.ItemsSource = flagged;
-        FlaggedHeader.Visibility = flagged.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        UpdateCount();
+        ApplyMode();
     }
 
     private TweakFileGroup AddGroup(System.Management.Automation.PSObject o)
@@ -169,24 +164,63 @@ public sealed partial class TweakPage : Page
 
     private void Mode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (FullPanel is null)
+        if (SelectionTools is not null)
         {
-            return;
+            ApplyMode();
         }
-        FullPanel.Visibility = IsCustom ? Visibility.Collapsed : Visibility.Visible;
-        CustomPanel.Visibility = IsCustom ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // "Aplicar todo": los interruptores muestran el archivo completo (sin los extras opcionales) y no se pueden
+    // cambiar. "Personalizar": se recupera la selección del usuario (al principio, la recomendada).
+    private void ApplyMode()
+    {
+        var custom = IsCustom;
+        _updating = true;
+        foreach (var entry in _entries)
+        {
+            if (custom)
+            {
+                entry.IsSelected = _customSelection.TryGetValue(entry.Index, out var on) ? on : entry.DefaultSelected;
+            }
+            else
+            {
+                if (_customSelectionReady)
+                {
+                    _customSelection[entry.Index] = entry.IsSelected;
+                }
+                entry.IsSelected = !entry.Optional;
+            }
+            entry.IsEditable = custom;
+        }
+        _updating = false;
+        _customSelectionReady = custom;
+        SelectionTools.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSummary();
     }
 
     private void Entry_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TweakEntry.IsSelected))
+        if (e.PropertyName == nameof(TweakEntry.IsSelected) && !_updating)
         {
-            UpdateCount();
+            UpdateSummary();
         }
     }
 
-    private void UpdateCount() =>
-        CountText.Text = $"Seleccionadas: {_entries.Count(x => x.IsSelected)} de {_entries.Count}";
+    private static string Entries(int n) => n == 1 ? "1 entrada" : $"{n} entradas";
+
+    private void UpdateSummary()
+    {
+        if (IsCustom)
+        {
+            var selected = _entries.Count(x => x.IsSelected);
+            SummaryText.Text = $"Seleccionadas: {selected} de {_entries.Count}.";
+            return;
+        }
+        var count = _entries.Count(x => !x.Optional);
+        var files = string.Join(", ", _groups.Where(g => !g.Optional).Select(g => g.File));
+        SummaryText.Text = (count == 1 ? $"Se aplicará 1 entrada de {files}." : $"Se aplicarán {Entries(count)} de {files}.")
+            + (_groups.Any(g => g.Optional) ? " Los extras opcionales de ARKANO sólo se aplican si los activas en \"Personalizar\"." : string.Empty);
+    }
 
     private void SelectAll_Click(object sender, RoutedEventArgs e) => _entries.ForEach(x => x.IsSelected = true);
 
@@ -221,7 +255,7 @@ public sealed partial class TweakPage : Page
         if (IsCustom && selected.Length == 0)
         {
             Operation.Show(InfoBarSeverity.Informational, "No seleccionaste ninguna entrada",
-                "Marca al menos una entrada o elige \"Omitir este ajuste\". No hice ningún cambio.");
+                "Activa al menos una entrada o elige \"Omitir este ajuste\". No hice ningún cambio.");
             return;
         }
 
@@ -235,7 +269,7 @@ public sealed partial class TweakPage : Page
             }
         }
         else if (!await Dialogs.ConfirmAsync(XamlRoot, $"¿Aplicar \"{_tweak.Name}\"?",
-                     IsCustom ? $"Se aplicarán las {selected.Length} entradas seleccionadas." : "Se aplicará el archivo .reg completo.",
+                     IsCustom ? (selected.Length == 1 ? "Se aplicará la entrada seleccionada." : $"Se aplicarán las {selected.Length} entradas seleccionadas.") : "Se aplicará el archivo .reg completo.",
                      "Aplicar", primaryIsDefault: true))
         {
             return;
@@ -264,6 +298,7 @@ public sealed partial class TweakPage : Page
         {
             return;
         }
+        RecentService.Add($"Aplicado: {_tweak.Name}", "\uEC4A", "Optimization", $"tweak:{_tweak.Id}");
 
         switch (_followUp)
         {

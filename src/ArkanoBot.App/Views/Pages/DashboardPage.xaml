@@ -4,10 +4,13 @@
     x:Class="ArkanoBot.Views.Pages.DashboardPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ArkanoBot.Controls"
+    xmlns:services="using:ArkanoBot.Services"
+    xmlns:local="using:ArkanoBot.Views.Pages"
     Background="Transparent">
 
     <ScrollViewer>
-        <StackPanel Padding="40,24,40,40" Spacing="16" MaxWidth="1100" HorizontalAlignment="Stretch">
+        <StackPanel Style="{StaticResource PageContentStyle}" Spacing="12">
             <Grid>
                 <StackPanel>
                     <TextBlock Text="Panel de control" Style="{StaticResource PageSectionStyle}" />
@@ -41,8 +44,40 @@
                 </Grid>
             </Border>
 
+            <!-- Rendimiento en vivo -->
+            <TextBlock Text="Rendimiento en vivo" Style="{StaticResource GroupHeaderStyle}" />
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource ArkanoCardStyle}" Padding="20">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                        <controls:RingGauge x:Name="CpuGauge" Unit="en uso" HorizontalAlignment="Center" />
+                        <TextBlock Text="Procesador" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="CpuDetail" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource ArkanoCardStyle}" Padding="20">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                        <controls:RingGauge x:Name="RamGauge" Unit="en uso" HorizontalAlignment="Center" />
+                        <TextBlock Text="Memoria RAM" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="RamDetail" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource ArkanoCardStyle}" Padding="20">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                        <controls:RingGauge x:Name="DiskGauge" Unit="ocupado" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="DiskTitle" Text="Disco del sistema" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="DiskDetail" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- Hardware -->
-            <Grid ColumnSpacing="16" RowSpacing="16">
+            <TextBlock Text="Hardware" Style="{StaticResource GroupHeaderStyle}" />
+            <Grid ColumnSpacing="12" RowSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -51,7 +86,6 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-
                 <Border Style="{StaticResource ArkanoCardStyle}">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -61,7 +95,6 @@
                         <TextBlock x:Name="CpuText" TextWrapping="Wrap" Text="—" />
                     </StackPanel>
                 </Border>
-
                 <Border Grid.Column="1" Style="{StaticResource ArkanoCardStyle}">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -71,7 +104,6 @@
                         <TextBlock x:Name="RamText" Text="—" />
                     </StackPanel>
                 </Border>
-
                 <Border Grid.Row="1" Style="{StaticResource ArkanoCardStyle}">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -81,7 +113,6 @@
                         <TextBlock x:Name="GpuText" TextWrapping="Wrap" Text="—" />
                     </StackPanel>
                 </Border>
-
                 <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ArkanoCardStyle}">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -89,12 +120,46 @@
                             <TextBlock Text="Almacenamiento del sistema" Style="{StaticResource BodyStrongTextBlockStyle}" />
                         </StackPanel>
                         <TextBlock x:Name="DiskText" Text="—" />
-                        <ProgressBar x:Name="DiskBar" Maximum="100" Margin="0,6,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <TextBlock x:Name="CollectedText" Style="{StaticResource CaptionTextBlockStyle}"
+            <!-- Usado recientemente -->
+            <Grid Margin="0,12,0,0">
+                <TextBlock Text="Usado recientemente" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                <HyperlinkButton x:Name="ClearRecentButton" Content="Borrar la lista" HorizontalAlignment="Right" Click="ClearRecent_Click" />
+            </Grid>
+            <TextBlock x:Name="NoRecentText" Style="{StaticResource SecondaryTextStyle}"
+                       Text="Aquí aparecerán las secciones, ajustes y herramientas que uses, para volver a ellos con un clic." />
+            <ItemsRepeater x:Name="RecentList">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="240" MinItemHeight="72" MinRowSpacing="8" MinColumnSpacing="8" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="local:RecentItemView">
+                        <Button HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Padding="14,10" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                CornerRadius="{StaticResource OverlayCornerRadius}" Tag="{x:Bind Entry}" Click="Recent_Click">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource ArkanoGradientBrush}">
+                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="White" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind When}" Style="{StaticResource SecondaryTextStyle}" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+            <TextBlock x:Name="CollectedText" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,12,0,0"
                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                        Text="Estos datos sólo se guardan en este equipo y se vuelven a recopilar cada hora." />
         </StackPanel>

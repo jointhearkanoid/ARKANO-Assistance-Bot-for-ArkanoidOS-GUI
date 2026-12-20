@@ -1,34 +1,50 @@
 using System.Collections.ObjectModel;
 using ArkanoBot.Models;
 using ArkanoBot.Services;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace ArkanoBot.Views.Pages;
 
 public sealed partial class SoftwarePage : Page
 {
+    // IconPath: el ejecutable del programa instalado (rutas de "detect") o el icono de su desinstalador.
     private const string CatalogScript = """
         $installed = Get-ArkanoInstalledPrograms
         foreach ($s in Get-ArkanoSoftwareCatalog) {
             $reason = Test-ArkanoSoftwareCompatibility -Item $s
+            $isInstalled = Test-ArkanoSoftwareInstalled -Item $s -InstalledPrograms $installed
+            $icon = ''
+            if ($isInstalled) {
+                $detect = Get-ArkanoProperty $s 'detect'
+                foreach ($p in @(Get-ArkanoProperty $detect 'paths')) {
+                    if (-not $p) { continue }
+                    $path = Expand-ArkanoPath $p
+                    if ($path -notmatch '%' -and (Test-Path -LiteralPath $path)) { $icon = $path; break }
+                }
+                $pattern = Get-ArkanoProperty $detect 'displayName'
+                if (-not $icon -and $pattern) {
+                    $entry = $installed | Where-Object { $_.DisplayName -match $pattern -and $_.PSObject.Properties['DisplayIcon'] -and $_.DisplayIcon } | Select-Object -First 1
+                    if ($entry) { $icon = (($entry.DisplayIcon -split ',')[0]).Trim('" ') }
+                }
+            }
             [pscustomobject]@{
                 Id          = $s.id
                 Name        = $s.name
                 Category    = [string]$s.category
                 Notes       = [string](Get-ArkanoProperty $s 'notes')
-                Installed   = Test-ArkanoSoftwareInstalled -Item $s -InstalledPrograms $installed
+                Installed   = $isInstalled
                 Compatible  = -not $reason
                 Reason      = [string]$reason
                 Recommended = @(Get-ArkanoProperty $s 'recommendedTiers') -contains 'VIP'
+                IconPath    = [string]$icon
             }
         }
         """;
 
     private readonly ObservableCollection<SoftwareItem> _items = [];
-    private readonly DispatcherQueue _dispatcher = DispatcherQueue.GetForCurrentThread();
     private bool _installing;
 
     public SoftwarePage()
@@ -46,32 +62,67 @@ public sealed partial class SoftwarePage : Page
         }
         try
         {
-            var output = await ArkanoBotService.Instance.InvokeAsync("Invoke-Expression",
-                new Dictionary<string, object> { ["Command"] = CatalogScript });
+            var output = await ArkanoBotService.Instance.InvokeScriptAsync(CatalogScript);
             foreach (var o in output)
             {
-                string S(string n) => o.Properties[n]?.Value?.ToString() ?? string.Empty;
                 _items.Add(new SoftwareItem
                 {
-                    Id = S("Id"),
-                    Name = S("Name"),
-                    Category = S("Category"),
-                    Notes = S("Notes"),
-                    Installed = o.Properties["Installed"]?.Value is true,
-                    Compatible = o.Properties["Compatible"]?.Value is true,
-                    IncompatibleReason = S("Reason"),
-                    RecommendedForPlus = o.Properties["Recommended"]?.Value is true,
+                    Id = o.Str("Id"),
+                    Name = o.Str("Name"),
+                    Category = o.Str("Category"),
+                    Notes = o.Str("Notes"),
+                    Installed = o.Bool("Installed"),
+                    Compatible = o.Bool("Compatible"),
+                    IncompatibleReason = o.Str("Reason"),
+                    RecommendedForPlus = o.Bool("Recommended"),
+                    IconPath = o.Str("IconPath"),
                 });
             }
         }
         catch (Exception ex)
         {
-            ShowResult(false, "No pude cargar el catálogo de programas", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, "No pude cargar el catálogo de programas", ex.Message);
         }
         finally
         {
             LoadingRing.IsActive = false;
             LoadingRing.Visibility = Visibility.Collapsed;
+        }
+        foreach (var item in _items)
+        {
+            item.Logo = await LoadLogoAsync(item);
+        }
+    }
+
+    // 1) Logotipo incluido con la app (Assets\Logos\<id>.png); 2) icono del programa instalado; 3) monograma.
+    private static async Task<Microsoft.UI.Xaml.Media.ImageSource?> LoadLogoAsync(SoftwareItem item)
+    {
+        var bundled = Path.Combine(AppContext.BaseDirectory, "Assets", "Logos", item.Id + ".png");
+        if (File.Exists(bundled))
+        {
+            return new BitmapImage(new Uri(bundled));
+        }
+        if (item.IconPath.Length == 0 || !File.Exists(item.IconPath))
+        {
+            return null;
+        }
+        try
+        {
+            var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(item.IconPath);
+            using var thumbnail = await file.GetThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.SingleItem, 96,
+                Windows.Storage.FileProperties.ThumbnailOptions.ResizeThumbnail);
+            if (thumbnail is null)
+            {
+                return null;
+            }
+            var bitmap = new BitmapImage();
+            await bitmap.SetSourceAsync(thumbnail);
+            return bitmap;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error($"No se pudo leer el icono de {item.Name}", ex);
+            return null;
         }
     }
 
@@ -82,29 +133,24 @@ public sealed partial class SoftwarePage : Page
             return;
         }
 
-        if (item.RecommendedForPlus && !await ConfirmAsync(
-                $"¿Instalar {item.Name}?",
-                "Esta opción está recomendada sólo para ArkanoidOS + (Plus) y VIP. En otras ediciones puede consumir más recursos de los esperados."))
+        if (item.RecommendedForPlus && !await Dialogs.ConfirmAsync(XamlRoot, $"¿Instalar {item.Name}?",
+                "Esta opción está recomendada sólo para ArkanoidOS + (Plus) y VIP. En otras ediciones puede consumir más recursos de los esperados.",
+                "Instalar de todos modos"))
         {
             return;
         }
 
         _installing = true;
         item.IsBusy = true;
-        ResultBar.IsOpen = false;
-        ProgressTitle.Text = $"Instalando {item.Name}...";
-        ProgressDetail.Text = "Preparando la descarga";
-        ProgressCard.Visibility = Visibility.Visible;
-        ArkanoBotService.Instance.MessageReceived += OnBotMessage;
         try
         {
-            var result = await ArkanoBotService.Instance.InvokeActionAsync("Install-ArkanoSoftware",
+            var result = await Operation.RunAsync($"Instalando {item.Name}...", "Install-ArkanoSoftware",
                 new Dictionary<string, object> { ["Id"] = item.Id });
             if (result.Success)
             {
                 item.Installed = true;
+                RecentService.Add($"Instalar {item.Name}", "\uE896", "Software");
             }
-            ShowResult(result.Success, result.Success ? $"{item.Name}" : $"No se pudo instalar {item.Name}", result.Message);
             if (result.ManualUrl is { } url)
             {
                 await Windows.System.Launcher.LaunchUriAsync(new Uri(url));
@@ -112,36 +158,8 @@ public sealed partial class SoftwarePage : Page
         }
         finally
         {
-            ArkanoBotService.Instance.MessageReceived -= OnBotMessage;
-            ProgressCard.Visibility = Visibility.Collapsed;
             item.IsBusy = false;
             _installing = false;
         }
-    }
-
-    // Mensajes del bot (fases de descarga/instalación) mostrados en vivo.
-    private void OnBotMessage(object? sender, string message) =>
-        _dispatcher.TryEnqueue(() => ProgressDetail.Text = message.Trim());
-
-    private void ShowResult(bool success, string title, string message)
-    {
-        ResultBar.Severity = success ? InfoBarSeverity.Success : InfoBarSeverity.Error;
-        ResultBar.Title = title;
-        ResultBar.Message = message;
-        ResultBar.IsOpen = true;
-    }
-
-    private async Task<bool> ConfirmAsync(string title, string message)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = title,
-            Content = message,
-            PrimaryButtonText = "Instalar de todos modos",
-            CloseButtonText = "Cancelar",
-            DefaultButton = ContentDialogButton.Close,
-        };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 }

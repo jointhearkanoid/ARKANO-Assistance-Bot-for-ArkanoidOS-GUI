@@ -29,6 +29,11 @@ public sealed partial class OfficePage : Page
     {
         InitializeComponent();
         Operation.BusyChanged += (_, _) => Actions.IsEnabled = !Operation.IsBusy;
+        Operation.RecentTag = "Toolbox";
+        Operation.RecentCommands = new Dictionary<string, (string, string)>
+        {
+            ["Invoke-ArkanoOfficeActivation"] = ("Activar Office", "\uE8A5"),
+        };
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

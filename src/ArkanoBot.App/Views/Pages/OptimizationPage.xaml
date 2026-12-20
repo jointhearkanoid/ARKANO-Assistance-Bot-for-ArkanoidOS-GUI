@@ -17,6 +17,48 @@
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
                        Text="Ajustes de rendimiento, privacidad y servicios aplicados con los archivos .reg de ArkanoidOS. Los archivos originales no se modifican: puedes aplicarlos completos o elegir entrada por entrada, y cada ajuste crea una copia de seguridad que se puede revertir." />
 
+            <!-- Grupos de ajustes -->
+            <TextBlock Text="Ajustes por categoría" Style="{StaticResource GroupHeaderStyle}" />
+            <InfoBar x:Name="ErrorBar" Severity="Error" Title="No pude cargar el catálogo de ajustes" />
+            <ProgressRing x:Name="LoadingRing" IsActive="True" HorizontalAlignment="Left" />
+            <ItemsRepeater x:Name="CategoryList">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="300" MinItemHeight="184" MinRowSpacing="8" MinColumnSpacing="8"
+                                       ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="models:TweakCategory">
+                        <Button HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="20,18"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                CornerRadius="{StaticResource OverlayCornerRadius}"
+                                Tag="{x:Bind}" Click="Category_Click">
+                            <Grid RowSpacing="6">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Border Width="44" Height="44" CornerRadius="10" HorizontalAlignment="Left"
+                                        Background="{StaticResource ArkanoGradientBrush}">
+                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="20" Foreground="White" />
+                                </Border>
+                                <TextBlock Grid.Row="1" Text="{x:Bind Name}" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18" />
+                                <TextBlock Grid.Row="2" Text="{x:Bind Description}" Style="{StaticResource SecondaryTextStyle}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                <Grid Grid.Row="3">
+                                    <TextBlock Text="{x:Bind CountText}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+                                    <FontIcon Glyph="&#xE76C;" FontSize="12" HorizontalAlignment="Right" />
+                                </Grid>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+            <!-- Herramientas -->
+            <TextBlock Text="Herramientas" Style="{StaticResource GroupHeaderStyle}" />
             <controls:SettingRow Glyph="&#xE7A7;" Header="Revertir ajustes aplicados"
                                  Description="Restaura el Registro como estaba antes de aplicar un ajuste.">
                 <Button Content="Abrir" Click="Backups_Click" MinWidth="96" />
@@ -29,43 +71,6 @@
                                  Description="Desinstala apps como juegos promocionales o accesos directos de publicidad (se pueden reinstalar desde Microsoft Store).">
                 <Button Content="Abrir" Click="Bloat_Click" MinWidth="96" />
             </controls:SettingRow>
-
-            <TextBlock Text="Ajustes disponibles" Style="{StaticResource GroupHeaderStyle}" />
-            <InfoBar x:Name="ErrorBar" Severity="Error" Title="No pude cargar el catálogo de ajustes" />
-            <ProgressRing x:Name="LoadingRing" IsActive="True" HorizontalAlignment="Left" />
-
-            <ItemsRepeater x:Name="TweakList">
-                <ItemsRepeater.Layout>
-                    <StackLayout Spacing="6" />
-                </ItemsRepeater.Layout>
-                <ItemsRepeater.ItemTemplate>
-                    <DataTemplate x:DataType="models:TweakItem">
-                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,12"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                CornerRadius="{StaticResource OverlayCornerRadius}"
-                                Opacity="{x:Bind CardOpacity}" Tag="{x:Bind}" Click="Tweak_Click">
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="{x:Bind Name}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{x:Bind Summary}" Style="{StaticResource SecondaryTextStyle}" MaxLines="2"
-                                               TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <FontIcon Glyph="{x:Bind RiskGlyph}" FontSize="14" Foreground="{x:Bind RiskBrush}" />
-                                    <TextBlock Text="{x:Bind RiskText}" Style="{StaticResource CaptionTextBlockStyle}" />
-                                </StackPanel>
-                                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" VerticalAlignment="Center" />
-                            </Grid>
-                        </Button>
-                    </DataTemplate>
-                </ItemsRepeater.ItemTemplate>
-            </ItemsRepeater>
         </StackPanel>
     </ScrollViewer>
 </Page>

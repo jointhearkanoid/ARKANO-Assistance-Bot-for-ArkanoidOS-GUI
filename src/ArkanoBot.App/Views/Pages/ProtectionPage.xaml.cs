@@ -32,6 +32,13 @@ public sealed partial class ProtectionPage : Page
     {
         InitializeComponent();
         Operation.BusyChanged += (_, _) => Actions.IsEnabled = !Operation.IsBusy;
+        Operation.RecentTag = "Protection";
+        Operation.RecentCommands = new Dictionary<string, (string, string)>
+        {
+            ["Enable-ArkanoSystemProtection"] = ("Activar la Protección del sistema", "\uE8D7"),
+            ["New-ArkanoRestorePoint"] = ("Crear un punto de restauración", "\uE7A7"),
+            ["Start-ArkanoSystemRestoreUI"] = ("Restaurar sistema", "\uE777"),
+        };
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

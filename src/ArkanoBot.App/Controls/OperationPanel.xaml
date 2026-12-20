@@ -11,6 +11,10 @@
             <InfoBar.ActionButton>
                 <Button x:Name="RebootButton" Content="Reiniciar ahora" Visibility="Collapsed" Click="Reboot_Click" />
             </InfoBar.ActionButton>
+            <InfoBar.Content>
+                <HyperlinkButton x:Name="ShowOutputLink" Content="Ver la salida de la operación" Visibility="Collapsed"
+                                 Margin="-12,0,0,8" Click="ShowOutput_Click" />
+            </InfoBar.Content>
         </InfoBar>
 
         <Border x:Name="ProgressCard" Style="{StaticResource ArkanoCardStyle}" Visibility="Collapsed">
