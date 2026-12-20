@@ -1,5 +1,6 @@
 <Solution>
-  <!-- WinUI 3 se compila para una arquitectura concreta: no existe "Any CPU". -->
+  <!-- WinUI 3 se compila para una arquitectura concreta: no existe "Any CPU". La versión WPF (Windows 7
+       y 8.1) es AnyCPU y se compila igual en cualquiera de las tres plataformas de la solución. -->
   <Configurations>
     <Platform Name="x64" />
     <Platform Name="x86" />
@@ -8,6 +9,9 @@
   <Folder Name="/src/">
     <Project Path="src/ArkanoBot.App/ArkanoBot.App.csproj">
       <Platform Solution="Debug|x64" Project="x64" />
+    </Project>
+    <Project Path="src/ArkanoBot.Legacy/ArkanoBot.Legacy.csproj">
+      <Platform Project="Any CPU" />
     </Project>
   </Folder>
 </Solution>

@@ -1,0 +1,19 @@
+<!-- Gráfica circular (anillo) con el porcentaje en el centro, como en la versión WinUI. -->
+<UserControl
+    x:Class="ArkanoBot.Controls.RingGauge"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="120" Height="120">
+
+    <Grid>
+        <Ellipse x:Name="Track" StrokeThickness="12" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        <Path x:Name="Arc" StrokeThickness="12" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Stroke="{StaticResource ArkanoGradientBrush}" />
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="ValueText" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <TextBlock x:Name="UnitText" FontSize="12" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

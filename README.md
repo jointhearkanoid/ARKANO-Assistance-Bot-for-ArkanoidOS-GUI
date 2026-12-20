@@ -9,7 +9,15 @@ La GUI no duplica la lógica del bot: aloja un motor de **PowerShell 7** dentro 
 * Privilegios de Administrador (igual que la versión de consola).
 * No necesita instalar .NET ni el Windows App SDK: la aplicación es *autocontenida*.
 
-> ArkanoidOS basado en Windows 7 / 8.1 sigue usando la versión de consola del bot.
+### Versión para Windows 7 y 8.1 (en desarrollo)
+`src/ArkanoBot.Legacy` es la versión para ArkanoidOS basado en Windows 7 / 8.1, hecha con **WPF sobre .NET Framework 4.8** y la biblioteca **[WPF UI](https://github.com/lepoco/wpfui)**. Usa los mismos módulos del bot, pero sobre el **Windows PowerShell del sistema** (3.0, 4.0 o 5.1), porque .NET Framework no puede alojar PowerShell 7.
+
+* Windows 7 SP1 o Windows 8.1, de 32 o 64 bits (el mismo paquete sirve para ambos). También abre en Windows 10/11, útil para pruebas.
+* **.NET Framework 4.8**: hay que instalarlo en Windows 7 y 8.1. En Windows 7 SP1, WPF necesita además la actualización KB4019990 (`d3dcompiler_47.dll`), que el instalador sin conexión de .NET 4.8 incluye.
+* **Windows PowerShell 3.0 o posterior**: Windows 8.1 ya trae la 4.0. Windows 7 trae la 2.0, que no sirve: instala Windows Management Framework 5.1 (KB3191566). Si falta, la app lo indica al arrancar.
+* Por ahora tiene el panel de control y la página **Acerca de y diagnóstico**. El resto de secciones se conectarán en la siguiente etapa; mientras tanto, la versión de consola ofrece todas las opciones.
+
+Para reportar un problema desde Windows 7 / 8.1: abre **Acerca de y diagnóstico**, pulsa **Copiar** y adjunta también el registro de `%LocalAppData%\ARKANO\GUI\Logs` (`ARKANO-GUI-Legacy_<fecha>.log`).
 
 ## Desarrollo
 
@@ -30,8 +38,18 @@ Para probar la interfaz sin el aviso de UAC en cada ejecución (algunas acciones
 dotnet build src/ArkanoBot.App/ArkanoBot.App.csproj -c Debug -p:Platform=x64 -p:ArkanoDevNoElevation=true
 ```
 
+### Compilar la versión para Windows 7 y 8.1
+No necesita instalar nada para .NET Framework 4.8: el SDK de .NET lo descarga como paquete NuGet. Se compila en Windows 10/11 y se copia el resultado al equipo con Windows 7 / 8.1.
+
+```powershell
+dotnet build src/ArkanoBot.Legacy/ArkanoBot.Legacy.csproj -c Debug -p:ArkanoDevNoElevation=true   # probar la interfaz sin UAC
+.\tools\Build-Legacy.ps1                                                                          # paquete para probar
+```
+
+`Build-Legacy.ps1` deja `artifacts/legacy/ARKANO-Legacy-<versión>.zip`: se descomprime en cualquier carpeta del equipo con Windows 7 / 8.1 y se abre `ARKANO.exe`. El instalador para estos sistemas llegará más adelante.
+
 ### Actualizar el motor del bot
-La carpeta `src/ArkanoBot.App/Bot` contiene una copia del bot de consola. Cuando cambies el bot, sincronízala:
+La carpeta `src/ArkanoBot.App/Bot` contiene una copia del bot de consola, que también usa la versión para Windows 7 y 8.1 (sin duplicarla). Cuando cambies el bot, sincronízala:
 
 ```powershell
 .\tools\Sync-Bot.ps1 -BotPath 'C:\ruta\al\ARKANO-Assistance-Bot'
@@ -55,7 +73,12 @@ ArkanoBot.slnx
 nuget.config                       Origen de paquetes (nuget.org)
 tools/Sync-Bot.ps1                 Copia el bot de consola dentro de la app
 tools/Build-Installer.ps1          Publica la app y genera los instaladores
+tools/Build-Legacy.ps1             Empaqueta la versión para Windows 7 y 8.1 en un .zip
 installer/ARKANO.iss               Script de Inno Setup
+src/ArkanoBot.Legacy/              Versión para Windows 7 y 8.1 (WPF + WPF UI, .NET Framework 4.8)
+  Services/ArkanoBotService.cs     Puente con el Windows PowerShell del sistema
+  Services/ArkanoHost.cs           Host de PowerShell propio (recibe Write-Host y el progreso)
+  Views/Pages/                     Panel de control, diagnóstico y secciones pendientes
 src/ArkanoBot.App/
   App.xaml, MainWindow.xaml        Aplicación y ventana (Mica / Acrylic, barra de título propia)
   Styles/Brand.xaml                Colores e identidad de ARKANO
@@ -78,7 +101,10 @@ src/ArkanoBot.App/
 - [x] Caja de herramientas (salida de sfc, dism, chkdsk, ipconfig... dentro de la app, sin ventanas de consola)
 - [x] Protección del sistema
 - [x] Probado como Administrador: SFC, aplicar un ajuste personalizado y revertirlo
-- [ ] Instalador (Inno Setup)
+- [x] Instalador (Inno Setup)
+- [x] Versión para Windows 7 y 8.1: proyecto, motor sobre Windows PowerShell, panel de control y diagnóstico
+- [x] Versión para Windows 7 y 8.1: probada en Windows 7 SP1 (Home Basic) y Windows 8.1 Pro
+- [ ] Versión para Windows 7 y 8.1: Programas, Personalización, Optimización, Caja de herramientas y Protección del sistema
 
 ## Licencia
 Apache 2.0. Con ❤ por Rayden_Berzerk409 — HELIOS Tech Labs.
