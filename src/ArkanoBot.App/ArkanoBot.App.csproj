@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -39,10 +39,15 @@
 
   <PropertyGroup>
     <PowerShellSdkVersion>7.6.11</PowerShellSdkVersion>
+    <WindowsAppSdkVersion>2.7.2</WindowsAppSdkVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- Sólo los componentes del Windows App SDK que usa la app (WinUI incluye Foundation, Base e
+         InteractiveExperiences). El metapaquete Microsoft.WindowsAppSDK añadiría también AI, ML, Search
+         y Widgets: unos 50 MB (onnxruntime, DirectML...) que ARKANO no necesita. Tampoco hace falta
+         Microsoft.WindowsAppSDK.Runtime: sólo trae los MSIX para apps que dependen del marco instalado. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="$(WindowsAppSdkVersion)" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <!-- Sin "contentFiles": sus módulos se copian con el destino ArkanoCopyPowerShellModules (más abajo). -->
     <PackageReference Include="Microsoft.PowerShell.SDK" Version="$(PowerShellSdkVersion)" ExcludeAssets="contentFiles" />
@@ -68,6 +73,16 @@
     <RemoveDir Directories="$(IntermediateOutputPath)Manifests" Condition="'$(_ArkanoPreviousManifest)' != '$(ApplicationManifest)'" />
     <Delete Files="$(IntermediateOutputPath)apphost.exe" Condition="'$(_ArkanoPreviousManifest)' != '$(ApplicationManifest)'" />
     <WriteLinesToFile File="$(_ArkanoManifestMarker)" Lines="$(ApplicationManifest)" Overwrite="true" />
+  </Target>
+
+  <!-- dotnet publish no copia ARKANO.pri (el XAML compilado de las páginas) en las apps WinUI sin
+       empaquetar: sin él la ventana principal falla al cargarse (XamlParseException). Se añade a mano. -->
+  <Target Name="ArkanoPublishPri" AfterTargets="Publish">
+    <PropertyGroup>
+      <_ArkanoPri>$(OutDir)$(TargetName).pri</_ArkanoPri>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_ArkanoPri)')" Text="No se generó $(_ArkanoPri): la app no podría cargar su interfaz." />
+    <Copy SourceFiles="$(_ArkanoPri)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <!-- El motor de PowerShell alojado busca sus módulos integrados (Microsoft.PowerShell.Management,
