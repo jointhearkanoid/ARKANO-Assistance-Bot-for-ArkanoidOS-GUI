@@ -1,0 +1,63 @@
+<!-- Identidad visual de ARKANO: los mismos colores que la versión WinUI (tomados del logotipo oficial). -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="ArkanoBlueColor">#FF0226EE</Color>
+    <Color x:Key="ArkanoVioletColor">#FF4701FA</Color>
+    <Color x:Key="ArkanoHighlightColor">#FFC6F31C</Color>
+
+    <SolidColorBrush x:Key="ArkanoBlueBrush" Color="{StaticResource ArkanoBlueColor}" />
+    <SolidColorBrush x:Key="ArkanoVioletBrush" Color="{StaticResource ArkanoVioletColor}" />
+    <SolidColorBrush x:Key="ArkanoHighlightBrush" Color="{StaticResource ArkanoHighlightColor}" />
+
+    <!-- Degradado vertical del logotipo (azul arriba, violeta abajo) -->
+    <LinearGradientBrush x:Key="ArkanoGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="{StaticResource ArkanoBlueColor}" />
+        <GradientStop Offset="1" Color="{StaticResource ArkanoVioletColor}" />
+    </LinearGradientBrush>
+
+    <!-- Encabezado de página: sección pequeña + título grande -->
+    <Style x:Key="PageSectionStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    </Style>
+    <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!-- Encabezado de un grupo dentro de una página -->
+    <Style x:Key="GroupHeaderStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,20,0,8" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!-- Texto secundario (descripciones) -->
+    <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="BodyStrongStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="BodyStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!-- Contenido de página: ancho máximo y márgenes comunes -->
+    <Style x:Key="PageContentStyle" TargetType="StackPanel">
+        <Setter Property="Margin" Value="40,24,40,40" />
+        <Setter Property="MaxWidth" Value="1100" />
+    </Style>
+</ResourceDictionary>

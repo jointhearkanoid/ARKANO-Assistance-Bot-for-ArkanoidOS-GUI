@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ARKANO para Windows 7 SP1 y Windows 8.1: WPF sobre .NET Framework 4.8 con la biblioteca WPF UI.
+       Usa el Windows PowerShell que trae el sistema (3.0, 4.0 o 5.1) en lugar de alojar PowerShell 7. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ArkanoBot</RootNamespace>
+    <AssemblyName>ARKANO</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Desarrollo: dotnet build -p:ArkanoDevNoElevation=true para probar la interfaz sin UAC. -->
+    <ApplicationManifest Condition="'$(ArkanoDevNoElevation)' == 'true'">app.dev.manifest</ApplicationManifest>
+    <ApplicationIcon>..\ArkanoBot.App\Assets\ArkanoBot.ico</ApplicationIcon>
+    <!-- AnyCPU sin "preferir 32 bits": corre como proceso de 64 bits en Windows de 64 bits y de 32 bits
+         en Windows de 32 bits. Así el Registro y System32 no quedan redirigidos (WOW64) al aplicar tweaks. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <Version>1.0.0</Version>
+    <Product>ARKANO Assistance Bot for ArkanoidOS</Product>
+    <Company>HELIOS Tech Labs</Company>
+    <Copyright>© HELIOS Tech Labs. Licencia Apache 2.0.</Copyright>
+    <Description>ARKANO Assistance Bot for ArkanoidOS (GUI para Windows 7 y 8.1)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- System.Net.Http no está referenciado por defecto en .NET Framework. -->
+    <Using Remove="System.Net.Http" />
+    <!-- Los proyectos WPF no lo incluyen por defecto (por System.Windows.Shapes.Path); aquí no se usa Shapes. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Sólo para compilar: en ejecución se usa el System.Management.Automation de Windows PowerShell
+         instalado en el equipo (versión de ensamblado 3.0.0.0, la misma en PowerShell 3.0, 4.0 y 5.1). -->
+    <PackageReference Include="Microsoft.PowerShell.5.1.ReferenceAssemblies" Version="1.0.0" PrivateAssets="all" ExcludeAssets="runtime" />
+    <!-- Permite compilar para .NET Framework 4.8 sin instalar su paquete de desarrollo. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- El motor del bot y los recursos se comparten con la app WinUI: no se duplican en el repositorio. -->
+    <Content Include="..\ArkanoBot.App\Bot\**\*.*" Link="Bot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="..\ArkanoBot.App\Assets\AppIcon.png" Link="Assets\AppIcon.png" />
+    <Resource Include="..\ArkanoBot.App\Assets\ArkanoLogo.png" Link="Assets\ArkanoLogo.png" />
+    <Resource Include="..\ArkanoBot.App\Assets\ArkanoBot.ico" Link="Assets\ArkanoBot.ico" />
+  </ItemGroup>
+
+</Project>
