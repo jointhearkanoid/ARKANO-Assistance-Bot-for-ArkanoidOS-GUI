@@ -25,6 +25,12 @@ public sealed partial class OperationPanel : UserControl
         InitializeComponent();
     }
 
+    /// <summary>Sección a la que llevan las herramientas que se registran en "Usado recientemente".</summary>
+    public string RecentTag { get; set; } = string.Empty;
+
+    /// <summary>Comandos del bot que se registran en "Usado recientemente": nombre visible e icono.</summary>
+    public IReadOnlyDictionary<string, (string Label, string Glyph)>? RecentCommands { get; set; }
+
     /// <summary>Indica si hay una acción en curso.</summary>
     public bool IsBusy { get; private set; }
 
@@ -33,13 +39,23 @@ public sealed partial class OperationPanel : UserControl
 
     /// <summary>Ejecuta una función de acción del bot mostrando el progreso.</summary>
     /// <param name="showOutput">Abre la salida en vivo (útil para sfc, dism, chkdsk, ping...).</param>
-    public async Task<BotResult> RunAsync(string title, string command, IDictionary? parameters = null, bool showOutput = false)
+    /// <param name="recent">Nombre corto de la herramienta para "Usado recientemente" (requiere <see cref="RecentTag"/>).</param>
+    public async Task<BotResult> RunAsync(string title, string command, IDictionary? parameters = null, bool showOutput = false,
+        string? recent = null, string recentGlyph = "\uE90F")
     {
         Begin(title, showOutput);
         try
         {
             var result = await ArkanoBotService.Instance.InvokeActionAsync(command, parameters);
             ShowResult(result);
+            if (recent is null && RecentCommands?.TryGetValue(command, out var known) == true)
+            {
+                (recent, recentGlyph) = known;
+            }
+            if (recent is not null && RecentTag.Length > 0)
+            {
+                RecentService.Add(recent, recentGlyph, RecentTag);
+            }
             return result;
         }
         finally
@@ -104,6 +120,8 @@ public sealed partial class OperationPanel : UserControl
             _lines.Clear();
         }
         OutputText.Text = string.Empty;
+        ShowOutputLink.Visibility = Visibility.Collapsed;
+        ShowOutputLink.Content = "Ver la salida de la operación";
         OutputExpander.Visibility = Visibility.Collapsed;
         OutputExpander.IsExpanded = showOutput;
         if (showOutput)
@@ -121,6 +139,9 @@ public sealed partial class OperationPanel : UserControl
         ArkanoBotService.Instance.ProgressReceived -= OnProgress;
         ProgressCard.Visibility = Visibility.Collapsed;
         FlushOutput();
+        // Al terminar, la salida se oculta; en el resultado queda el enlace "Ver la salida de la operación".
+        OutputExpander.Visibility = Visibility.Collapsed;
+        ShowOutputLink.Visibility = OutputText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         IsBusy = false;
         BusyChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -162,13 +183,24 @@ public sealed partial class OperationPanel : UserControl
             return;
         }
         OutputText.Text = text;
-        OutputExpander.Visibility = Visibility.Visible;
+        if (IsBusy)
+        {
+            OutputExpander.Visibility = Visibility.Visible;
+        }
         if (IsBusy && last is not null)
         {
             ProgressDetail.Text = last.Trim();
         }
         OutputScroll.UpdateLayout();
         OutputScroll.ChangeView(null, OutputScroll.ScrollableHeight, null, true);
+    }
+
+    private void ShowOutput_Click(object sender, RoutedEventArgs e)
+    {
+        var show = OutputExpander.Visibility != Visibility.Visible;
+        OutputExpander.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        OutputExpander.IsExpanded = show;
+        ShowOutputLink.Content = show ? "Ocultar la salida" : "Ver la salida de la operación";
     }
 
     private void CopyOutput_Click(object sender, RoutedEventArgs e)

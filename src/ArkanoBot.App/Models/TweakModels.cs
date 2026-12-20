@@ -12,6 +12,7 @@ public sealed class TweakItem
     public required string Id { get; init; }
     public required string Name { get; init; }
     public string Risk { get; init; } = "bajo";
+    public string Category { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
     public bool Compatible { get; init; } = true;
     public string IncompatibleReason { get; init; } = string.Empty;
@@ -36,12 +37,24 @@ public sealed class TweakItem
         Id = o.Str("Id"),
         Name = o.Str("Name"),
         Risk = o.Str("Risk"),
+        Category = o.Str("Category"),
         Description = o.Str("Description"),
         Compatible = o.Bool("Compatible"),
         IncompatibleReason = o.Str("Reason"),
         NotRecommendedForTier = o.Bool("WarnTier"),
         Tier = o.Str("Tier"),
     };
+}
+
+/// <summary>Categoría de ajustes (lista "categories" de tweaks.json).</summary>
+public sealed class TweakCategory
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public string Glyph { get; init; } = "\uE712";
+    public string Description { get; init; } = string.Empty;
+    public List<TweakItem> Tweaks { get; } = [];
+    public string CountText => Tweaks.Count == 1 ? "1 ajuste" : $"{Tweaks.Count} ajustes";
 }
 
 /// <summary>Entrada de un archivo .reg (una clave o un valor), seleccionable en el modo personalizado.</summary>
@@ -57,6 +70,10 @@ public sealed partial class TweakEntry : ObservableObject
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>En "Aplicar todo" los interruptores sólo muestran lo que se aplicará; en "Personalizar" se pueden cambiar.</summary>
+    [ObservableProperty]
+    public partial bool IsEditable { get; set; }
 
     public Visibility FlagVisibility => Flagged ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ValueVisibility => string.IsNullOrEmpty(ValueText) ? Visibility.Collapsed : Visibility.Visible;
@@ -105,7 +122,7 @@ public sealed class TweakFileGroup
     public string Header => Optional ? $"{Label} (opcional)" : Label;
     public string Caption => Optional
         ? $"Extra opcional de ARKANO ({File}). No se incluye en \"Aplicar todo\"."
-        : $"{File} · {Entries.Count} entradas";
+        : (Label == File ? string.Empty : $"{File} · ") + (Entries.Count == 1 ? "1 entrada" : $"{Entries.Count} entradas");
 }
 
 /// <summary>Copia de seguridad del Registro creada al aplicar un ajuste.</summary>

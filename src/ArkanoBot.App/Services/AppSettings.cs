@@ -16,6 +16,9 @@ public sealed class AppSettings
     /// <summary>System | Light | Dark</summary>
     public string Theme { get; set; } = "System";
 
+    /// <summary>Secciones, ajustes y herramientas usados recientemente (Panel de control).</summary>
+    public List<RecentEntry> Recent { get; set; } = [];
+
     public void Save()
     {
         try

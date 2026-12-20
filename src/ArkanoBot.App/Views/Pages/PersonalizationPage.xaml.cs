@@ -58,6 +58,18 @@ public sealed partial class PersonalizationPage : Page
     {
         InitializeComponent();
         Operation.BusyChanged += (_, _) => Actions.IsEnabled = !Operation.IsBusy;
+        Operation.RecentTag = "Personalization";
+        Operation.RecentCommands = new Dictionary<string, (string, string)>
+        {
+            ["Set-ArkanoThemeMode"] = ("Modo de color", "\uE790"),
+            ["Set-ArkanoTransparency"] = ("Efectos de transparencia", "\uF5EF"),
+            ["Set-ArkanoAccentColor"] = ("Color de énfasis", "\uE771"),
+            ["Install-ArkanoThemePack"] = ("Temas de ArkanoidOS", "\uE91B"),
+            ["Disable-ArkanoStartSuggestions"] = ("Sugerencias en Inicio", "\uE8BC"),
+            ["Set-ArkanoTaskbarAlignment"] = ("Alineación de la barra de tareas", "\uE90E"),
+            ["Set-ArkanoSystemFont"] = ("Fuente del sistema", "\uE8D2"),
+            ["Install-ArkanoRainmeterSkin"] = ("Skins de Rainmeter", "\uE9D9"),
+        };
     }
 
     internal static Color ParseHex(string hex)

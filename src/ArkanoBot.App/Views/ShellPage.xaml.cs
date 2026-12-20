@@ -1,3 +1,5 @@
+using ArkanoBot.Models;
+using ArkanoBot.Services;
 using ArkanoBot.Views.Pages;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -22,6 +24,7 @@ public sealed partial class ShellPage : Page
     private static readonly Dictionary<Type, string> SubPageParents = new()
     {
         [typeof(TweakPage)] = "Optimization",
+        [typeof(TweakGroupPage)] = "Optimization",
         [typeof(BackupsPage)] = "Optimization",
         [typeof(StartupAppsPage)] = "Optimization",
         [typeof(BloatAppsPage)] = "Optimization",
@@ -128,6 +131,91 @@ public sealed partial class ShellPage : Page
             return;
         }
         NavView.SelectedItem = NavView.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => Equals(i.Tag, tag));
+        if (e.NavigationMode == NavigationMode.New)
+        {
+            RecordRecent(e.SourcePageType, e.Parameter, tag);
+        }
+    }
+
+    // --- Usado recientemente --------------------------------------------------------------
+    private static readonly Dictionary<string, (string Title, string Glyph)> SectionInfo = new()
+    {
+        ["Software"] = ("Programas", "\uE896"),
+        ["Personalization"] = ("Personalización", "\uE771"),
+        ["Optimization"] = ("Optimización", "\uEC4A"),
+        ["Toolbox"] = ("Caja de herramientas", "\uE90F"),
+        ["Protection"] = ("Protección del sistema", "\uEA18"),
+    };
+
+    private static readonly Dictionary<Type, (string Name, string Title, string Glyph)> SubPageInfo = new()
+    {
+        [typeof(BackupsPage)] = ("Backups", "Revertir ajustes aplicados", "\uE7A7"),
+        [typeof(StartupAppsPage)] = ("Startup", "Programas de inicio", "\uE7E8"),
+        [typeof(BloatAppsPage)] = ("Bloat", "Apps preinstaladas no deseadas", "\uE74D"),
+        [typeof(ProcessesPage)] = ("Processes", "Procesos activos", "\uE9D9"),
+        [typeof(OfficePage)] = ("Office", "Activar Office", "\uE8A5"),
+    };
+
+    private static void RecordRecent(Type pageType, object? parameter, string? tag)
+    {
+        if (tag is null)
+        {
+            return;
+        }
+        if (parameter is TweakItem tweak)
+        {
+            RecentService.Add(tweak.Name, "\uE713", tag, $"tweak:{tweak.Id}");
+        }
+        else if (parameter is TweakCategory category)
+        {
+            RecentService.Add($"Optimización: {category.Name}", category.Glyph, tag, $"category:{category.Id}");
+        }
+        else if (SubPageInfo.TryGetValue(pageType, out var sub))
+        {
+            RecentService.Add(sub.Title, sub.Glyph, tag, $"page:{sub.Name}");
+        }
+        else if (SectionInfo.TryGetValue(tag, out var section) && Equals(parameter, tag))
+        {
+            RecentService.Add(section.Title, section.Glyph, tag);
+        }
+    }
+
+    /// <summary>Abre un elemento de "Usado recientemente".</summary>
+    public async void OpenRecent(RecentEntry entry)
+    {
+        var parts = entry.Target.Split(':', 2);
+        try
+        {
+            switch (parts[0])
+            {
+                case "tweak" or "category" when parts.Length == 2:
+                    var categories = await OptimizationPage.LoadCatalogAsync();
+                    if (parts[0] == "tweak" && OptimizationPage.FindTweak(parts[1]) is { } tweak)
+                    {
+                        Navigate(typeof(TweakPage), tweak);
+                        return;
+                    }
+                    if (categories.FirstOrDefault(c => c.Id == parts[1]) is { } category)
+                    {
+                        Navigate(typeof(TweakGroupPage), category);
+                        return;
+                    }
+                    break;
+                case "page" when parts.Length == 2:
+                    var page = SubPageInfo.FirstOrDefault(p => p.Value.Name == parts[1]).Key;
+                    if (page is not null)
+                    {
+                        Navigate(page);
+                        return;
+                    }
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("No se pudo abrir el elemento reciente", ex);
+        }
+        NavigateTo(entry.Tag);
     }
 
     private void NavView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args) => GoBack();
