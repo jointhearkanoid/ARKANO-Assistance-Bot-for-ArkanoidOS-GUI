@@ -9,13 +9,15 @@ La GUI no duplica la lógica del bot: aloja un motor de **PowerShell 7** dentro 
 * Privilegios de Administrador (igual que la versión de consola).
 * No necesita instalar .NET ni el Windows App SDK: la aplicación es *autocontenida*.
 
-### Versión para Windows 7 y 8.1 (en desarrollo)
+### Versión para Windows 7 y 8.1
 `src/ArkanoBot.Legacy` es la versión para ArkanoidOS basado en Windows 7 / 8.1, hecha con **WPF sobre .NET Framework 4.8** y la biblioteca **[WPF UI](https://github.com/lepoco/wpfui)**. Usa los mismos módulos del bot, pero sobre el **Windows PowerShell del sistema** (3.0, 4.0 o 5.1), porque .NET Framework no puede alojar PowerShell 7.
 
 * Windows 7 SP1 o Windows 8.1, de 32 o 64 bits (el mismo paquete sirve para ambos). También abre en Windows 10/11, útil para pruebas.
 * **.NET Framework 4.8**: hay que instalarlo en Windows 7 y 8.1. En Windows 7 SP1, WPF necesita además la actualización KB4019990 (`d3dcompiler_47.dll`), que el instalador sin conexión de .NET 4.8 incluye.
 * **Windows PowerShell 3.0 o posterior**: Windows 8.1 ya trae la 4.0. Windows 7 trae la 2.0, que no sirve: instala Windows Management Framework 5.1 (KB3191566). Si falta, la app lo indica al arrancar.
-* Por ahora tiene el panel de control y la página **Acerca de y diagnóstico**. El resto de secciones se conectarán en la siguiente etapa; mientras tanto, la versión de consola ofrece todas las opciones.
+* Tiene las mismas secciones que la versión WinUI: panel de control, Programas, Personalización, Optimización, Caja de herramientas, Protección del sistema y **Acerca de y diagnóstico**. Lo que no existe en la versión de Windows del equipo no se ofrece, o se muestra desactivado con el motivo (por ejemplo, el modo oscuro y la transparencia necesitan Windows 10, y DISM `/RestoreHealth` necesita Windows 8).
+* Los iconos son los de WPF UI (Fluent System Icons, incluidos en la biblioteca) y no los de Segoe MDL2 Assets, una fuente que Windows 7 y 8.1 no tienen.
+* En Windows 7, los programas de inicio se activan y desactivan con el mismo método que su Configuración del sistema (msconfig), porque ese sistema no usa el del Administrador de tareas.
 
 Para reportar un problema desde Windows 7 / 8.1: abre **Acerca de y diagnóstico**, pulsa **Copiar** y adjunta también el registro de `%LocalAppData%\ARKANO\GUI\Logs` (`ARKANO-GUI-Legacy_<fecha>.log`).
 
@@ -78,7 +80,9 @@ installer/ARKANO.iss               Script de Inno Setup
 src/ArkanoBot.Legacy/              Versión para Windows 7 y 8.1 (WPF + WPF UI, .NET Framework 4.8)
   Services/ArkanoBotService.cs     Puente con el Windows PowerShell del sistema
   Services/ArkanoHost.cs           Host de PowerShell propio (recibe Write-Host y el progreso)
-  Views/Pages/                     Panel de control, diagnóstico y secciones pendientes
+  Services/Shell.cs, Dialogs.cs    Navegación con subpáginas (y su historial) y diálogos de confirmación
+  Controls/                        Panel de operación, fila de ajuste y gráfica de anillo
+  Views/Pages/                     Panel de control, las cinco secciones con sus subpáginas y diagnóstico
 src/ArkanoBot.App/
   App.xaml, MainWindow.xaml        Aplicación y ventana (Mica / Acrylic, barra de título propia)
   Styles/Brand.xaml                Colores e identidad de ARKANO
@@ -104,7 +108,9 @@ src/ArkanoBot.App/
 - [x] Instalador (Inno Setup)
 - [x] Versión para Windows 7 y 8.1: proyecto, motor sobre Windows PowerShell, panel de control y diagnóstico
 - [x] Versión para Windows 7 y 8.1: probada en Windows 7 SP1 (Home Basic) y Windows 8.1 Pro
-- [ ] Versión para Windows 7 y 8.1: Programas, Personalización, Optimización, Caja de herramientas y Protección del sistema
+- [x] Versión para Windows 7 y 8.1: Programas, Personalización, Optimización, Caja de herramientas y Protección del sistema
+- [ ] Versión para Windows 7 y 8.1: secciones probadas como Administrador en Windows 7 SP1 y 8.1 reales
+- [ ] Versión para Windows 7 y 8.1: instalador
 
 ## Licencia
 Apache 2.0. Con ❤ por Rayden_Berzerk409 — HELIOS Tech Labs.

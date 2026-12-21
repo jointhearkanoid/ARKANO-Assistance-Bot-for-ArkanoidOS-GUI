@@ -1,0 +1,61 @@
+<!-- Ajustes de una categoría de Optimización. -->
+<Page
+    x:Class="ArkanoBot.Views.Pages.TweakGroupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Optimización"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ui:Button Appearance="Transparent" Padding="8" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Volver" Click="Back_Click">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowLeft24" /></ui:Button.Icon>
+                </ui:Button>
+                <Border Grid.Column="1" Width="56" Height="56" CornerRadius="12" Margin="0,0,16,0"
+                        Background="{StaticResource ArkanoGradientBrush}" VerticalAlignment="Center">
+                    <ui:SymbolIcon x:Name="CategoryIcon" FontSize="26" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="Optimización" Style="{StaticResource PageSectionStyle}" />
+                    <TextBlock x:Name="TitleText" Style="{StaticResource PageTitleStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+            <TextBlock x:Name="DescriptionText" Style="{StaticResource BodyStyle}" Margin="0,0,0,16" />
+
+            <ItemsControl x:Name="TweakList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardAction Margin="0,0,0,6" Padding="16,12" IsChevronVisible="True" Opacity="{Binding CardOpacity}"
+                                       Tag="{Binding}" Click="Tweak_Click" HorizontalContentAlignment="Stretch">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="14"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource SecondaryTextStyle}"
+                                               TextTrimming="CharacterEllipsis" MaxHeight="34" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                                    <ui:SymbolIcon Symbol="{Binding RiskSymbol}" FontSize="16" Foreground="{Binding RiskBrush}" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding RiskText}" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </ui:CardAction>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

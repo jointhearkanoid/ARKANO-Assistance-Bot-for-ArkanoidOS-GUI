@@ -52,6 +52,27 @@
     <Resource Include="..\ArkanoBot.App\Assets\AppIcon.png" Link="Assets\AppIcon.png" />
     <Resource Include="..\ArkanoBot.App\Assets\ArkanoLogo.png" Link="Assets\ArkanoLogo.png" />
     <Resource Include="..\ArkanoBot.App\Assets\ArkanoBot.ico" Link="Assets\ArkanoBot.ico" />
+    <!-- Logotipos de Programas (sus fuentes están en Assets\Logos\README.md de la app WinUI). -->
+    <Content Include="..\ArkanoBot.App\Assets\Logos\*.png" Link="Assets\Logos\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Icono de los programas instalados sin logotipo propio (System.Drawing.Icon.ExtractAssociatedIcon). -->
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!-- Cambiar entre app.manifest (requireAdministrator) y app.dev.manifest (asInvoker) no hace que el
+       compilador vuelva a generar el .exe, y se publicaría con el manifiesto anterior. Se recuerda qué
+       manifiesto se usó y, si cambia, se borra el .exe intermedio para que se compile de nuevo. -->
+  <Target Name="ArkanoResetManifest" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_ArkanoManifestMarker>$(IntermediateOutputPath)arkano.manifest.txt</_ArkanoManifestMarker>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_ArkanoManifestMarker)" Condition="Exists('$(_ArkanoManifestMarker)')">
+      <Output TaskParameter="Lines" PropertyName="_ArkanoPreviousManifest" />
+    </ReadLinesFromFile>
+    <Delete Files="@(IntermediateAssembly)" Condition="'$(_ArkanoPreviousManifest)' != '$(ApplicationManifest)'" />
+    <WriteLinesToFile File="$(_ArkanoManifestMarker)" Lines="$(ApplicationManifest)" Overwrite="true" />
+  </Target>
 
 </Project>

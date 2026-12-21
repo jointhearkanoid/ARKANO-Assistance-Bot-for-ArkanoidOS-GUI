@@ -1,0 +1,109 @@
+<!-- Activación de Office con los scripts oficiales de Office (OSPP.VBS) y la clave de licencia
+     del propio usuario (comprada o por volumen). Sin activadores de terceros. -->
+<Page
+    x:Class="ArkanoBot.Views.Pages.OfficePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:ArkanoBot.Controls"
+    Title="Activar Office"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <ui:Button Appearance="Transparent" Padding="8" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Volver" Click="Back_Click">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowLeft24" /></ui:Button.Icon>
+                </ui:Button>
+                <StackPanel>
+                    <TextBlock Text="Caja de herramientas" Style="{StaticResource PageSectionStyle}" />
+                    <TextBlock Text="Activar Office" Style="{StaticResource PageTitleStyle}" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       Text="ARKANO activa Office con los scripts oficiales de Office (OSPP.VBS) y TU clave de licencia, ya sea comprada o por volumen, sin usar activadores de terceros." />
+            <TextBlock x:Name="ProductsText" Style="{StaticResource SecondaryTextStyle}" Margin="0,4,0,12" />
+
+            <ui:InfoBar x:Name="NotInstalledBar" Severity="Warning" IsClosable="False" Title="Office no está disponible" Margin="0,0,0,8" />
+            <StackPanel x:Name="M365Panel" Visibility="Collapsed" Margin="0,0,0,8">
+                <ui:InfoBar IsOpen="True" Severity="Informational" IsClosable="False" Title="Microsoft 365"
+                            Message="Microsoft 365 se activa iniciando sesión con tu cuenta en cualquier app de Office." />
+                <ui:Button Content="Abrir mi cuenta" Margin="0,8,0,0" Click="Account_Click" />
+            </StackPanel>
+            <ui:ProgressRing x:Name="LoadingRing" IsIndeterminate="True" HorizontalAlignment="Left" Margin="0,0,0,8" />
+            <controls:OperationPanel x:Name="Operation" />
+
+            <StackPanel x:Name="Actions" Visibility="Collapsed">
+                <!-- Licencias instaladas -->
+                <Grid Margin="0,12,0,8">
+                    <TextBlock Text="Claves de producto instaladas" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
+                    <ui:Button HorizontalAlignment="Right" Content="Ver estado detallado (/dstatus)" Click="Status_Click" />
+                </Grid>
+                <TextBlock x:Name="NoLicensesText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
+                           Text="No hay claves de producto instaladas en Office." />
+                <ItemsControl x:Name="LicenseList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <controls:SettingRow Symbol="Key24" Header="{Binding Name}" Description="{Binding Caption}">
+                                <ui:Button Content="Desinstalar clave" Tag="{Binding}" Click="RemoveKey_Click" />
+                            </controls:SettingRow>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Asistente de activación -->
+                <TextBlock Text="Asistente de activación" Style="{StaticResource GroupHeaderStyle}" />
+                <ui:Card>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                                   Text="Pasos: 1) desinstalar las claves que elijas (/unpkey), 2) registrar tu clave (/inpkey), 3) [opcional] servidor KMS de tu organización (/sethst, /setprt) y 4) activar (/act)." />
+                        <TextBlock Text="Tu clave de licencia" Style="{StaticResource BodyStyle}" Margin="0,12,0,4" />
+                        <ui:TextBox x:Name="KeyBox" PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" CharacterCasing="Upper" MaxLength="29"
+                                    Width="360" HorizontalAlignment="Left" FontFamily="Consolas" />
+                        <StackPanel x:Name="RemovePanel" Margin="0,12,0,0">
+                            <TextBlock Style="{StaticResource BodyStyle}" Margin="0,0,0,4"
+                                       Text="Desinstalar antes estas claves (recomendado si cambias de clave o de edición):" />
+                            <ItemsControl x:Name="RemoveList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Caption}" IsChecked="{Binding RemoveFirst, Mode=TwoWay}" Margin="0,2" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Módulo KMS opcional: desactivado por defecto -->
+                        <Expander Margin="0,12,0,0" HorizontalContentAlignment="Stretch">
+                            <Expander.Header>
+                                <StackPanel>
+                                    <TextBlock Text="Módulo KMS de empresa (opcional)" FontSize="14" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="Desactivado por defecto. Sólo para claves por volumen de tu organización." Style="{StaticResource SecondaryTextStyle}" />
+                                </StackPanel>
+                            </Expander.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BodyStyle}"
+                                           Text="Actívalo sólo si tu clave es por volumen (KMS) y tu organización te indicó su servidor KMS. El uso de este módulo y del servidor que indiques corre bajo tu responsabilidad." />
+                                <ui:ToggleSwitch x:Name="KmsToggle" Content="Usar el servidor KMS de mi organización en esta activación" Margin="0,12,0,0"
+                                                 Checked="Kms_Toggled" Unchecked="Kms_Toggled" />
+                                <StackPanel x:Name="KmsFields" Orientation="Horizontal" Visibility="Collapsed" Margin="0,12,0,0">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="Nombre o IP del servidor KMS" Style="{StaticResource BodyStyle}" Margin="0,0,0,4" />
+                                        <ui:TextBox x:Name="KmsHostBox" Width="280" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Puerto" Style="{StaticResource BodyStyle}" Margin="0,0,0,4" />
+                                        <ui:NumberBox x:Name="KmsPortBox" Value="1688" Minimum="1" Maximum="65535" MaxDecimalPlaces="0"
+                                                      SpinButtonPlacementMode="Compact" Width="140" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <ui:Button Content="Quitar el servidor KMS configurado (/remhst)" Margin="0,12,0,0" Click="RemoveKms_Click" />
+                            </StackPanel>
+                        </Expander>
+
+                        <ui:Button Content="Activar Office" Appearance="Primary" Margin="0,16,0,0" Click="Activate_Click" />
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
