@@ -467,6 +467,39 @@ function Invoke-ArkanoDownload {
 # ---------------------------------------------------------------------------
 # Procesos
 # ---------------------------------------------------------------------------
+# Línea de 8 bits de una herramienta de Windows, leída byte a byte (ISO-8859-1). Casi todas escriben en
+# la página OEM de la consola (850 en español: ipconfig, ping, cmd), pero algunas usan la ANSI (1252:
+# chkdsk). Se decodifica con las dos y se elige la más verosímil: la que da más letras y, sobre todo,
+# más minúsculas (las vocales acentuadas leídas con la página equivocada salen como mayúsculas o símbolos).
+# Si una línea empata, se usa la página que ya ganó con claridad en esa misma ejecución
+# ($script:ToolCodePage, que Invoke-ArkanoConsoleTool reinicia) y, si no hay ninguna, la OEM.
+function ConvertFrom-ArkanoToolText {
+    param([string]$Text)
+    if (-not $Text -or $Text -notmatch '[^\x00-\x7F]') { return $Text }
+    $bytes = [Text.Encoding]::GetEncoding(28591).GetBytes($Text)
+    $info = [Globalization.CultureInfo]::CurrentCulture.TextInfo
+    $results = @()
+    foreach ($cp in @($info.OEMCodePage, $info.ANSICodePage) | Select-Object -Unique) {
+        try { $candidate = [Text.Encoding]::GetEncoding($cp).GetString($bytes) } catch { continue }
+        $score = 0
+        foreach ($c in $candidate.ToCharArray()) {
+            if ([int]$c -lt 128) { continue }
+            if ([char]::IsLetter($c)) { $score++ }
+            if ([char]::IsLower($c)) { $score++ }
+        }
+        $results += [pscustomobject]@{ CodePage = $cp; Text = $candidate; Score = $score }
+    }
+    if (-not $results) { return $Text }
+    $top = @($results | Sort-Object Score -Descending)
+    if ($top.Count -gt 1 -and $top[0].Score -eq $top[1].Score) {
+        $remembered = $results | Where-Object { $_.CodePage -eq $script:ToolCodePage } | Select-Object -First 1
+        if ($remembered) { return $remembered.Text }
+        return $results[0].Text
+    }
+    $script:ToolCodePage = $top[0].CodePage
+    return $top[0].Text
+}
+
 # Ejecuta un programa de consola mostrando su salida en la ventana actual. Devuelve el código de salida.
 function Invoke-ArkanoConsoleTool {
     param([Parameter(Mandatory = $true)][string]$FilePath, [string[]]$Arguments = @(), [switch]$Interactive)
@@ -511,46 +544,57 @@ function Invoke-ArkanoConsoleTool {
     # GUI (sin consola): se redirige la salida sin abrir ventanas. Cada línea se reenvía con
     # Write-Host y las líneas que se reescriben con un retorno de carro (porcentajes de sfc,
     # dism o chkdsk) se reenvían como progreso. sfc escribe en UTF-16 al redirigirse: se detecta.
+    # La salida de 8 bits se lee byte a byte (ISO-8859-1) y cada línea se decodifica después con
+    # ConvertFrom-ArkanoToolText, porque no todas las herramientas usan la misma página de códigos.
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.CreateNoWindow = $true
-    $oem = [Text.Encoding]::UTF8
-    try { $oem = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage) } catch { }
-    $psi.StandardErrorEncoding = $oem
+    $raw = [Text.Encoding]::GetEncoding(28591)
+    $psi.StandardErrorEncoding = $raw
+    $script:ToolCodePage = $null
     $activity = [IO.Path]::GetFileNameWithoutExtension($FilePath)
     try {
         $proc = [Diagnostics.Process]::Start($psi)
         $errTask = $proc.StandardError.ReadToEndAsync()
         $stream = $proc.StandardOutput.BaseStream
         $buffer = New-Object byte[] 4096
-        $decoder = $null; $encoding = $null
+        $decoder = $null; $encoding = $null; $unicode = $false
         $line = New-Object Text.StringBuilder
         $pendingCr = $false
         while (($n = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
             if (-not $decoder) {
-                $encoding = $oem
-                if ($n -ge 2 -and $buffer[1] -eq 0) { $encoding = [Text.Encoding]::Unicode }
+                $unicode = ($n -ge 2 -and $buffer[1] -eq 0)
+                $encoding = if ($unicode) { [Text.Encoding]::Unicode } else { $raw }
                 $decoder = $encoding.GetDecoder()
             }
             $chars = New-Object char[] ($encoding.GetMaxCharCount($n))
             $count = $decoder.GetChars($buffer, 0, $n, $chars, 0)
             for ($i = 0; $i -lt $count; $i++) {
                 $ch = $chars[$i]
-                if ($ch -eq [char]10) { Write-Host $line.ToString(); [void]$line.Clear(); $pendingCr = $false; continue }
+                if ($ch -eq [char]10) {
+                    $text = $line.ToString(); if (-not $unicode) { $text = ConvertFrom-ArkanoToolText $text }
+                    Write-Host $text; [void]$line.Clear(); $pendingCr = $false; continue
+                }
                 if ($ch -eq [char]13) { $pendingCr = $true; continue }
                 if ($pendingCr) {
                     $text = $line.ToString().Trim()
-                    if ($text) { Write-Progress -Activity $activity -Status $text }
+                    if ($text) {
+                        if (-not $unicode) { $text = ConvertFrom-ArkanoToolText $text }
+                        Write-Progress -Activity $activity -Status $text
+                    }
                     [void]$line.Clear(); $pendingCr = $false
                 }
                 [void]$line.Append($ch)
             }
         }
-        if ($line.Length -gt 0) { Write-Host $line.ToString() }
+        if ($line.Length -gt 0) {
+            $text = $line.ToString(); if (-not $unicode) { $text = ConvertFrom-ArkanoToolText $text }
+            Write-Host $text
+        }
         $proc.WaitForExit()
         $code = $proc.ExitCode
         $err = $errTask.Result
-        if ($err -and $err.Trim()) { foreach ($l in ($err -split "`r?`n")) { if ($l.Trim()) { Write-Host $l } } }
+        if ($err -and $err.Trim()) { foreach ($l in ($err -split "`r?`n")) { if ($l.Trim()) { Write-Host (ConvertFrom-ArkanoToolText $l) } } }
         Write-Progress -Activity $activity -Completed
     } catch {
         Write-Arkano "No pude ejecutar ${FilePath}: $($_.Exception.Message)" -Type Error

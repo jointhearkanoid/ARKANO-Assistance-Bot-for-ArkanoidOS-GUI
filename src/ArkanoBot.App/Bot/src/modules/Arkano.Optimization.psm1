@@ -270,26 +270,54 @@ function Invoke-ArkanoTweak {
 }
 
 # ---------------------------------------------------------------------------
-# Administrador de programas de inicio (mismo mecanismo que el Administrador de tareas)
+# Administrador de programas de inicio
+# Windows 8 y posteriores: el mismo mecanismo que el Administrador de tareas (claves StartupApproved).
+# Windows 7 no las tiene en cuenta: allí se usa el de su Configuración del sistema (msconfig), que mueve
+# la entrada desactivada de la clave Run a ...\Shared Tools\MSConfig\startupreg; así también se puede
+# volver a activar desde msconfig.
 # ---------------------------------------------------------------------------
+$script:MsconfigStartupKey = 'SOFTWARE\Microsoft\Shared Tools\MSConfig\startupreg'
+
+function Test-ArkanoMsconfigStartup { return ((Get-ArkanoContext).SystemInfo.Build -lt 9200) }
+
 function Get-ArkanoStartupEntries {
     $sources = @(
-        @{ Run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'; Scope = 'Usuario' },
-        @{ Run = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'; Scope = 'Equipo' },
-        @{ Run = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32'; Scope = 'Equipo (32 bits)' }
+        @{ Run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'; Scope = 'Usuario'; Hive = 'HKCU'; SubKey = 'Software\Microsoft\Windows\CurrentVersion\Run' },
+        @{ Run = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'; Scope = 'Equipo'; Hive = 'HKLM'; SubKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Run' },
+        @{ Run = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32'; Scope = 'Equipo (32 bits)'; Hive = 'HKLM'; SubKey = 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run' }
     )
+    $msconfig = Test-ArkanoMsconfigStartup
     $list = foreach ($s in $sources) {
         $run = Get-Item -LiteralPath $s.Run -ErrorAction SilentlyContinue
-        if (-not $run) { continue }
-        $approved = Get-Item -LiteralPath $s.Approved -ErrorAction SilentlyContinue
-        foreach ($name in $run.GetValueNames()) {
-            if (-not $name) { continue }
-            $enabled = $true
-            if ($approved) {
-                $bytes = $approved.GetValue($name)
-                if ($bytes -is [byte[]] -and $bytes.Length -gt 0 -and ($bytes[0] % 2) -eq 1) { $enabled = $false }
+        if ($run) {
+            $approved = if ($msconfig) { $null } else { Get-Item -LiteralPath $s.Approved -ErrorAction SilentlyContinue }
+            foreach ($name in $run.GetValueNames()) {
+                if (-not $name) { continue }
+                $enabled = $true
+                if ($approved) {
+                    $bytes = $approved.GetValue($name)
+                    if ($bytes -is [byte[]] -and $bytes.Length -gt 0 -and ($bytes[0] % 2) -eq 1) { $enabled = $false }
+                }
+                [pscustomobject]@{ Name = $name; Command = [string]$run.GetValue($name); Scope = $s.Scope; Enabled = $enabled
+                                   ApprovedKey = $s.Approved; Hive = $s.Hive; RunSubKey = $s.SubKey }
             }
-            [pscustomobject]@{ Name = $name; Command = [string]$run.GetValue($name); Scope = $s.Scope; Enabled = $enabled; ApprovedKey = $s.Approved }
+        }
+        if ($msconfig) {
+            # Entradas desactivadas por msconfig (o por ARKANO) que venían de esta clave Run.
+            $root = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($script:MsconfigStartupKey)
+            if (-not $root) { continue }
+            try {
+                foreach ($sub in $root.GetSubKeyNames()) {
+                    $k = $root.OpenSubKey($sub)
+                    if (-not $k) { continue }
+                    try {
+                        if ([string]$k.GetValue('hkey') -ne $s.Hive -or [string]$k.GetValue('key') -ne $s.SubKey) { continue }
+                        $item = [string]$k.GetValue('item'); if (-not $item) { $item = $sub }
+                        [pscustomobject]@{ Name = $item; Command = [string]$k.GetValue('command'); Scope = $s.Scope; Enabled = $false
+                                           ApprovedKey = $s.Approved; Hive = $s.Hive; RunSubKey = $s.SubKey; MsconfigKey = $sub }
+                    } finally { $k.Close() }
+                }
+            } finally { $root.Close() }
         }
     }
     return @($list)
@@ -297,6 +325,10 @@ function Get-ArkanoStartupEntries {
 
 function Set-ArkanoStartupEntryState {
     param([Parameter(Mandatory = $true)]$Entry, [Parameter(Mandatory = $true)][bool]$Enabled)
+    if ((Test-ArkanoMsconfigStartup) -and $Entry.PSObject.Properties['RunSubKey']) {
+        Set-ArkanoStartupEntryStateMsconfig -Entry $Entry -Enabled $Enabled
+        return
+    }
     $bytes = New-Object byte[] 12
     if ($Enabled) { $bytes[0] = 2 } else {
         $bytes[0] = 3
@@ -304,6 +336,41 @@ function Set-ArkanoStartupEntryState {
         [Array]::Copy($ft, 0, $bytes, 4, 8)
     }
     Set-ArkanoRegValue -Path $Entry.ApprovedKey -Name $Entry.Name -Value $bytes -Type Binary
+}
+
+# Windows 7: desactivar = guardar la entrada en startupreg (formato de msconfig) y quitarla de Run;
+# activar = devolverla a Run y borrar su copia de startupreg.
+function Set-ArkanoStartupEntryStateMsconfig {
+    param([Parameter(Mandatory = $true)]$Entry, [Parameter(Mandatory = $true)][bool]$Enabled)
+    if ((Get-ArkanoContext).DryRun) {
+        Write-Arkano ("[SIMULACIÓN] {0} el inicio automático de {1}" -f $(if ($Enabled) { 'Se activaría' } else { 'Se desactivaría' }), $Entry.Name) -Type Muted
+        return
+    }
+    $hive = if ($Entry.Hive -eq 'HKCU') { [Microsoft.Win32.Registry]::CurrentUser } else { [Microsoft.Win32.Registry]::LocalMachine }
+    $subName = if ($Entry.PSObject.Properties['MsconfigKey'] -and $Entry.MsconfigKey) { $Entry.MsconfigKey } else { $Entry.Name }
+    $run = $hive.CreateSubKey($Entry.RunSubKey)
+    try {
+        if ($Enabled) {
+            $run.SetValue($Entry.Name, [string]$Entry.Command, [Microsoft.Win32.RegistryValueKind]::String)
+            $root = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($script:MsconfigStartupKey, $true)
+            if ($root) { try { $root.DeleteSubKeyTree($subName, $false) } finally { $root.Close() } }
+        } else {
+            $now = Get-Date
+            $k = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey("$($script:MsconfigStartupKey)\$subName")
+            try {
+                $k.SetValue('key', [string]$Entry.RunSubKey)
+                $k.SetValue('item', [string]$Entry.Name)
+                $k.SetValue('hkey', [string]$Entry.Hive)
+                $k.SetValue('command', [string]$Entry.Command)
+                $k.SetValue('inimapping', '0')
+                foreach ($part in @(@('YEAR', $now.Year), @('MONTH', $now.Month), @('DAY', $now.Day), @('HOUR', $now.Hour), @('MINUTE', $now.Minute), @('SECOND', $now.Second))) {
+                    $k.SetValue($part[0], [int]$part[1], [Microsoft.Win32.RegistryValueKind]::DWord)
+                }
+            } finally { $k.Close() }
+            $run.DeleteValue($Entry.Name, $false)
+        }
+    } finally { $run.Close() }
+    Write-ArkanoLog ("Inicio automático de {0} ({1}): {2} (método de msconfig)" -f $Entry.Name, $Entry.Scope, $(if ($Enabled) { 'activado' } else { 'desactivado' }))
 }
 
 # ---------------------------------------------------------------------------

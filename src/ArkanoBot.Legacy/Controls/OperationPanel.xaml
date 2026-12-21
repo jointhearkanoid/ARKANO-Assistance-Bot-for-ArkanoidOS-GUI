@@ -1,0 +1,38 @@
+<!-- Panel común a todas las secciones: muestra la acción en curso, su progreso,
+     la salida en vivo del bot (o de la herramienta de Windows) y el resultado final. -->
+<UserControl
+    x:Class="ArkanoBot.Controls.OperationPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <StackPanel>
+        <ui:InfoBar x:Name="ResultBar" IsClosable="True" Margin="0,0,0,8" />
+        <!-- El InfoBar de WPF UI no admite botones dentro: el reinicio y la salida van justo debajo. -->
+        <StackPanel x:Name="ResultActions" Orientation="Horizontal" Margin="0,0,0,8" Visibility="Collapsed">
+            <ui:Button x:Name="RebootButton" Content="Reiniciar ahora" Margin="0,0,8,0" Visibility="Collapsed" Click="Reboot_Click" />
+            <ui:Button x:Name="ShowOutputLink" Content="Ver la salida de la operación" Appearance="Transparent"
+                       Visibility="Collapsed" Click="ShowOutput_Click" />
+        </StackPanel>
+
+        <ui:Card x:Name="ProgressCard" Visibility="Collapsed" Margin="0,0,0,8">
+            <StackPanel>
+                <TextBlock x:Name="ProgressTitle" Style="{StaticResource BodyStrongStyle}" TextWrapping="Wrap" />
+                <ProgressBar x:Name="Bar" IsIndeterminate="True" Margin="0,8" />
+                <TextBlock x:Name="ProgressDetail" Style="{StaticResource SecondaryTextStyle}" />
+            </StackPanel>
+        </ui:Card>
+
+        <Expander x:Name="OutputExpander" Visibility="Collapsed" Header="Salida de la operación" Margin="0,0,0,8"
+                  HorizontalContentAlignment="Stretch">
+            <StackPanel>
+                <TextBox x:Name="OutputText" IsReadOnly="True" FontFamily="Consolas" FontSize="12" MaxHeight="320"
+                         TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         AcceptsReturn="True" />
+                <ui:Button Content="Copiar la salida" Margin="0,8,0,0" Click="CopyOutput_Click">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="Copy24" /></ui:Button.Icon>
+                </ui:Button>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

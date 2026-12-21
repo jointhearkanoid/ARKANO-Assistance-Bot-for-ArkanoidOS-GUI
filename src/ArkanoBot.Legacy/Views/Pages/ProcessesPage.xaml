@@ -1,0 +1,73 @@
+<Page
+    x:Class="ArkanoBot.Views.Pages.ProcessesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:ArkanoBot.Controls"
+    Title="Procesos activos"
+    ScrollViewer.CanContentScroll="False">
+
+    <Grid Margin="40,24,40,24" MaxWidth="1100">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <ui:Button Appearance="Transparent" Padding="8" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Volver" Click="Back_Click">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowLeft24" /></ui:Button.Icon>
+            </ui:Button>
+            <StackPanel>
+                <TextBlock Text="Caja de herramientas" Style="{StaticResource PageSectionStyle}" />
+                <TextBlock Text="Procesos activos" Style="{StaticResource PageTitleStyle}" />
+            </StackPanel>
+        </StackPanel>
+
+        <controls:OperationPanel x:Name="Operation" Grid.Row="1" />
+
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox x:Name="FilterBox" PlaceholderText="Filtrar por nombre, PID o ventana" TextChanged="Filter_TextChanged" />
+            <ComboBox x:Name="SortCombo" Grid.Column="1" SelectedIndex="0" MinWidth="190" Margin="8,0" SelectionChanged="Sort_SelectionChanged">
+                <ComboBoxItem Content="Ordenar por memoria" />
+                <ComboBoxItem Content="Ordenar por CPU" />
+                <ComboBoxItem Content="Ordenar por nombre" />
+            </ComboBox>
+            <ui:Button Grid.Column="2" ToolTip="Actualizar" Click="Refresh_Click">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
+            </ui:Button>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,8">
+            <ui:Button x:Name="KillButton" Content="Terminar proceso" IsEnabled="False" Margin="0,0,8,0" Click="Kill_Click" />
+            <ui:Button x:Name="KillTreeButton" Content="Terminar árbol de procesos" IsEnabled="False" Click="KillTree_Click" />
+            <TextBlock x:Name="CountText" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Margin="12,0,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="4" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+            <Grid>
+                <!-- ListView y GridView de WPF UI: los de WPF no toman los colores del tema. -->
+                <ui:ListView x:Name="ProcessList" SelectionMode="Single" SelectionChanged="ProcessList_SelectionChanged">
+                    <ui:ListView.View>
+                        <ui:GridView>
+                            <ui:GridViewColumn Header="PID" Width="80" DisplayMemberBinding="{Binding Pid}" />
+                            <ui:GridViewColumn Header="Nombre" Width="220" DisplayMemberBinding="{Binding Name}" />
+                            <ui:GridViewColumn Header="Memoria (MB)" Width="120" DisplayMemberBinding="{Binding MemoryText}" />
+                            <ui:GridViewColumn Header="CPU (s)" Width="100" DisplayMemberBinding="{Binding CpuText}" />
+                            <ui:GridViewColumn Header="Ventana" Width="380" DisplayMemberBinding="{Binding Window}" />
+                        </ui:GridView>
+                    </ui:ListView.View>
+                </ui:ListView>
+                <ui:ProgressRing x:Name="LoadingRing" IsIndeterminate="True" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

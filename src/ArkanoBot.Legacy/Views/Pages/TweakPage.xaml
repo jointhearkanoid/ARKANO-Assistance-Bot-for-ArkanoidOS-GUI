@@ -1,0 +1,115 @@
+<!-- Detalle de un ajuste de optimización con el selector de entradas del .reg:
+     aplicar todo el archivo, aplicar sólo la selección del usuario u omitir el ajuste. -->
+<Page
+    x:Class="ArkanoBot.Views.Pages.TweakPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:ArkanoBot.Controls"
+    Title="Ajuste"
+    ScrollViewer.CanContentScroll="False">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageContentStyle}">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <ui:Button Appearance="Transparent" Padding="8" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Volver" Click="Back_Click">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowLeft24" /></ui:Button.Icon>
+                </ui:Button>
+                <StackPanel>
+                    <TextBlock Text="Optimización" Style="{StaticResource PageSectionStyle}" />
+                    <TextBlock x:Name="TitleText" Style="{StaticResource PageTitleStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock x:Name="DescriptionText" Style="{StaticResource BodyStyle}" />
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,12">
+                <ui:SymbolIcon x:Name="RiskIcon" FontSize="16" Margin="0,0,6,0" />
+                <TextBlock x:Name="RiskText" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <ui:InfoBar x:Name="IncompatibleBar" Severity="Error" IsClosable="False" Title="No disponible en tu sistema" Margin="0,0,0,8" />
+            <ui:InfoBar x:Name="RiskBar" IsClosable="False" Margin="0,0,0,8" />
+            <ui:InfoBar x:Name="TierBar" Severity="Warning" IsClosable="False" Title="No recomendado en tu edición" Margin="0,0,0,8" />
+            <ui:InfoBar x:Name="TamperBar" Severity="Warning" IsClosable="False" Title="La Protección contra alteraciones está activada" Margin="0,0,0,8"
+                        Message="Mientras esté activada, Windows ignorará este ajuste. Desactívala tú mismo en Seguridad de Windows &gt; Protección antivirus y contra amenazas &gt; Administrar la configuración &gt; Protección contra alteraciones, y después vuelve a comprobar." />
+            <StackPanel x:Name="TamperActions" Orientation="Horizontal" Margin="0,0,0,8" Visibility="Collapsed">
+                <ui:Button Content="Abrir Seguridad de Windows" Margin="0,0,8,0" Click="OpenDefender_Click" />
+                <ui:Button Content="Volver a comprobar" Click="Recheck_Click" />
+            </StackPanel>
+            <ui:InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="False" Title="No pude leer este ajuste" Margin="0,0,0,8" />
+            <ui:ProgressRing x:Name="LoadingRing" IsIndeterminate="True" HorizontalAlignment="Left" />
+
+            <controls:OperationPanel x:Name="Operation" />
+
+            <StackPanel x:Name="Actions" Visibility="Collapsed">
+                <TextBlock Text="¿Cómo quieres aplicarlo?" Style="{StaticResource GroupHeaderStyle}" Margin="0,4,0,8" />
+                <RadioButton x:Name="FullRadio" GroupName="TweakMode" IsChecked="True" Margin="0,0,0,4"
+                             Content="Aplicar todo el archivo .reg (tal como es el original)" Checked="Mode_Changed" />
+                <RadioButton x:Name="CustomRadio" GroupName="TweakMode"
+                             Content="Personalizar: aplicar sólo las entradas que yo elija" Checked="Mode_Changed" />
+
+                <!-- Resumen y herramientas de selección -->
+                <Grid Margin="0,16,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="SummaryText" Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
+                    <StackPanel x:Name="SelectionTools" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="12,0,0,0">
+                        <ui:Button Content="Activar todo" Margin="0,0,8,0" Click="SelectAll_Click" />
+                        <ui:Button Content="Desactivar todo" Margin="0,0,8,0" Click="SelectNone_Click" />
+                        <ui:Button Content="Selección recomendada" Click="SelectDefault_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Entradas de cada .reg: una tarjeta por entrada, con su interruptor a la derecha -->
+                <ItemsControl x:Name="GroupList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,16">
+                                <TextBlock Text="{Binding Header}" Style="{StaticResource BodyStrongStyle}" TextWrapping="Wrap" Margin="2,0,0,0" />
+                                <TextBlock Text="{Binding Caption}" Style="{StaticResource SecondaryTextStyle}" Margin="2,0,0,6" />
+                                <ItemsControl ItemsSource="{Binding Entries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                                    BorderThickness="1" CornerRadius="8" Padding="16,10" Margin="0,0,0,4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Display}" TextWrapping="Wrap" FontSize="14"
+                                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                        <TextBlock Text="{Binding ValueText}" Style="{StaticResource SecondaryTextStyle}"
+                                                                   FontFamily="Consolas" Visibility="{Binding ValueVisibility}" />
+                                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FlagVisibility}" Margin="0,2,0,0">
+                                                            <ui:SymbolIcon Symbol="Warning16" FontSize="12" Margin="0,0,6,0"
+                                                                           Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                                            <TextBlock Text="{Binding Reason}" FontSize="12" TextWrapping="Wrap"
+                                                                       Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <ui:ToggleSwitch Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                     IsEnabled="{Binding IsEditable}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <CheckBox x:Name="RestorePointCheck" Content="Crear un punto de restauración antes de aplicar" Margin="0,8,0,12" />
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button x:Name="ApplyButton" Content="Aplicar" Appearance="Primary" MinWidth="120" Margin="0,0,8,0" Click="Apply_Click" />
+                    <ui:Button Content="Omitir este ajuste" MinWidth="120" Click="Back_Click" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
