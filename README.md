@@ -134,7 +134,7 @@ src/ArkanoBot.App/
 - [x] Versión para Windows 7 y 8.1: proyecto, motor sobre Windows PowerShell, panel de control y diagnóstico
 - [x] Versión para Windows 7 y 8.1: probada en Windows 7 SP1 (Home Basic) y Windows 8.1 Pro
 - [x] Versión para Windows 7 y 8.1: Programas, Personalización, Optimización, Caja de herramientas y Protección del sistema
-- [ ] Versión para Windows 7 y 8.1: secciones probadas como Administrador en Windows 7 SP1 y 8.1 reales
+- [x] Versión para Windows 7 y 8.1: secciones probadas como Administrador en Windows 7 SP1 y 8.1 reales
 - [x] Instaladores por sistema (Windows 11, 10, 8.1 y 7) para la versión GUI y la Code-Only, con el Menú Extendido de ArkanoidOS
 - [x] Español e inglés en la GUI y en los instaladores, con selector de idioma
 - [x] Instaladores probados en Windows 11, 10, 8.1 y 7 SP1
