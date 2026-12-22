@@ -5,9 +5,11 @@ Versión con interfaz gráfica del **ARKANO Assistance Bot for ArkanoidOS**, con
 La GUI no duplica la lógica del bot: aloja un motor de **PowerShell 7** dentro de la aplicación y ejecuta los mismos módulos (`Arkano.*.psm1`), catálogos (`software.json`, `tweaks.json`) y archivos `.reg` de la versión de consola.
 
 ## Descarga ⬇️
-En [Releases](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot-for-ArkanoidOS-GUI/releases) hay un instalador por sistema, para la versión GUI y para la versión Code-Only (sólo PowerShell, en consola):
+Hay un instalador por sistema para cada versión, y cada una se publica en su repositorio:
+* **Versión GUI**: en los [Releases de este repositorio](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot-for-ArkanoidOS-GUI/releases).
+* **Versión Code-Only** (sólo PowerShell, en consola): en los [Releases de ARKANO-Assistance-Bot](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot/releases). Su código está en [ese repositorio](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot), con una rama por sistema.
 
-| Sistema | Versión GUI | Versión Code-Only |
+| Sistema | [Versión GUI](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot-for-ArkanoidOS-GUI/releases) | [Versión Code-Only](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot/releases) |
 |:--|:--|:--|
 | Windows 11 | `ARKANO-Assistance-Bot-ArkOS-Installer_GUI_Win11_x64.exe` | `ARKANO-Assistance-Bot-ArkOS-Installer_Win11_x64.exe` |
 | Windows 10 | `ARKANO-Assistance-Bot-ArkOS-Installer_GUI_Win10_x64.exe` | `ARKANO-Assistance-Bot-ArkOS-Installer_Win10_x64.exe` |
