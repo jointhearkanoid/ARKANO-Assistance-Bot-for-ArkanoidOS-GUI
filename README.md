@@ -83,11 +83,12 @@ El texto de origen es el español que está en el código; el inglés está en `
 Los instaladores se generan con [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e`). Un solo script, `installer/ARKANO.iss`, produce los ocho (edición × sistema). `Build-Installer.ps1` prepara los archivos de cada edición y lo compila:
 * **GUI para Windows 11 y 10**: publica la app WinUI 3 para x64 (autocontenida) y quita los idiomas de WinUI que no se usan.
 * **GUI para Windows 8.1 y 7**: la app WPF de `Build-Legacy.ps1` (AnyCPU, 32 y 64 bits).
-* **Code-Only**: el bot de consola de `src/ArkanoBot.App/Bot` (`ARKANO.cmd`, `ARKANO.ps1` y `src`) con su icono.
+* **Code-Only**: el bot de consola (`ARKANO.cmd`, `ARKANO.ps1` y `src`) con su icono. Con `-CodeOnlyRepo`, cada instalador sale de la rama de su sistema en un clon de [ARKANO-Assistance-Bot](https://github.com/jointhearkanoid/ARKANO-Assistance-Bot), con la versión del bot; así se generan los que se publican. Sin ese parámetro usa la copia común de `src/ArkanoBot.App/Bot`.
 
 ```powershell
 .\tools\Build-Installer.ps1                                     # los ocho instaladores
 .\tools\Build-Installer.ps1 -Editions GUI -Targets Win11, Win10 # sólo algunos
+.\tools\Build-Installer.ps1 -Editions CodeOnly -CodeOnlyRepo ..\ARKANO-Assistance-Bot   # Code-Only, cada uno desde su rama
 .\tools\Build-Installer.ps1 -SkipInstaller                      # sólo preparar los archivos (sin Inno Setup)
 ```
 
