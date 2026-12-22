@@ -137,7 +137,7 @@ src/ArkanoBot.App/
 - [ ] Versión para Windows 7 y 8.1: secciones probadas como Administrador en Windows 7 SP1 y 8.1 reales
 - [x] Instaladores por sistema (Windows 11, 10, 8.1 y 7) para la versión GUI y la Code-Only, con el Menú Extendido de ArkanoidOS
 - [x] Español e inglés en la GUI y en los instaladores, con selector de idioma
-- [ ] Instaladores probados en Windows 7 SP1 y 8.1 reales
+- [x] Instaladores probados en Windows 11, 10, 8.1 y 7 SP1
 
 ## Licencia
 Apache 2.0. Con ❤ por Rayden_Berzerk409 — HELIOS Tech Labs.
