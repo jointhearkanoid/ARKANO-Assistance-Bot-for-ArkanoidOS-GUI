@@ -9,7 +9,9 @@
        - GUI para Windows 11 y 10: dotnet publish de la app WinUI 3 (x64, autocontenida), sin los
          idiomas de WinUI que no se usan ni los .pdb.
        - GUI para Windows 8.1 y 7: la app WPF sobre .NET Framework 4.8 (tools\Build-Legacy.ps1).
-       - Code-Only: el bot de consola (ARKANO.cmd, ARKANO.ps1 y src\) más el icono.
+       - Code-Only: el bot de consola (ARKANO.cmd, ARKANO.ps1 y src\) más el icono. Con -CodeOnlyRepo,
+         cada instalador sale de la rama de su sistema (arkano-windows-11, -10, -8.1 y -7) y lleva la
+         versión del bot; sin él, usa la copia común de src\ArkanoBot.App\Bot.
     2. Compila installer\ARKANO.iss con ISCC.exe (Inno Setup 6) una vez por edición y sistema.
 
     Resultado, en artifacts\installers\:
@@ -23,11 +25,15 @@
 .EXAMPLE
     .\tools\Build-Installer.ps1 -Editions GUI -Targets Win11, Win10
 .EXAMPLE
+    .\tools\Build-Installer.ps1 -Editions CodeOnly -CodeOnlyRepo ..\ARKANO-Assistance-Bot
+.EXAMPLE
     .\tools\Build-Installer.ps1 -SkipInstaller      # sólo prepara los archivos (no necesita Inno Setup)
 #>
 param(
     [ValidateSet('GUI', 'CodeOnly')][string[]]$Editions = @('GUI', 'CodeOnly'),
     [ValidateSet('Win11', 'Win10', 'Win8.1', 'Win7')][string[]]$Targets = @('Win11', 'Win10', 'Win8.1', 'Win7'),
+    # Clon del repositorio ARKANO-Assistance-Bot (se usan sus ramas, no los archivos sin confirmar).
+    [string]$CodeOnlyRepo,
     [switch]$SkipInstaller
 )
 $ErrorActionPreference = 'Stop'
@@ -85,6 +91,7 @@ function Write-Size([string]$Dir) {
 
 # --- 1. Archivos de cada edición ---------------------------------------------------------------
 $sources = @{}
+$versions = @{}
 
 if ($Editions -contains 'GUI' -and ($Targets | Where-Object { $_ -in 'Win11', 'Win10' })) {
     $dir = Join-Path $artifacts 'publish\gui-winui-x64'
@@ -114,17 +121,46 @@ if ($Editions -contains 'GUI' -and ($Targets | Where-Object { $_ -in 'Win8.1', '
 }
 
 if ($Editions -contains 'CodeOnly') {
-    $dir = Join-Path $artifacts 'publish\codeonly'
-    Write-Host "== Code-Only (bot de consola en PowerShell)..." -ForegroundColor Cyan
-    if (-not (Test-Path -LiteralPath (Join-Path $botDir 'ARKANO.cmd'))) {
-        throw "Falta Bot\ARKANO.cmd: sincroniza el bot con .\tools\Sync-Bot.ps1 -BotPath <ruta del bot de consola>."
+    $required = @('ARKANO.cmd', 'ARKANO.ps1', 'ArkanoBot.ico', 'src\modules\Arkano.Core.psm1', 'src\data\tweaks.json', 'src\assets\reg_files')
+    if ($CodeOnlyRepo) {
+        $CodeOnlyRepo = (Resolve-Path -LiteralPath $CodeOnlyRepo).Path
+        foreach ($t in $Targets) {
+            $system = $t -replace '^Win', ''
+            $branch = "arkano-windows-$system"
+            $dir = Join-Path $artifacts "publish\codeonly-$t"
+            $zip = "$dir.zip"
+            Write-Host "== Code-Only para $t (rama $branch)..." -ForegroundColor Cyan
+            foreach ($p in $dir, $zip) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force } }
+            New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null
+            & git -C $CodeOnlyRepo archive --format=zip -o $zip $branch ARKANO.cmd ARKANO.ps1 CHANGELOG.md LICENSE src
+            if ($LASTEXITCODE -ne 0) { throw "No pude leer la rama $branch de $CodeOnlyRepo." }
+            Expand-Archive -LiteralPath $zip -DestinationPath $dir
+            Remove-Item -LiteralPath $zip
+            Copy-Item -LiteralPath $icon -Destination $dir
+            Assert-Files $dir ($required + 'src\data\target.json') "la rama $branch"
+            $declared = (Get-Content -LiteralPath (Join-Path $dir 'src\data\target.json') -Raw -Encoding UTF8 | ConvertFrom-Json).system
+            if ($declared -ne $system) { throw "La rama $branch declara el sistema '$declared' en target.json, no '$system'." }
+            $core = Get-Content -LiteralPath (Join-Path $dir 'src\modules\Arkano.Core.psm1') -Raw -Encoding UTF8
+            if ($core -notmatch "Version\s+=\s+'(\d+\.\d+\.\d+)'") { throw "No encontré la versión del bot en la rama $branch." }
+            $versions["CodeOnly|$t"] = $Matches[1]
+            Write-Host "   versión $($Matches[1])"
+            Write-Size $dir
+            $sources["CodeOnly|$t"] = $dir
+        }
     }
-    if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
-    Copy-Item -LiteralPath $botDir -Destination $dir -Recurse
-    Copy-Item -LiteralPath $icon -Destination $dir
-    Assert-Files $dir @('ARKANO.cmd', 'ARKANO.ps1', 'ArkanoBot.ico', 'src\modules\Arkano.Core.psm1', 'src\data\tweaks.json', 'src\assets\reg_files') 'la versión Code-Only'
-    Write-Size $dir
-    foreach ($t in $Targets) { $sources["CodeOnly|$t"] = $dir }
+    else {
+        $dir = Join-Path $artifacts 'publish\codeonly'
+        Write-Host "== Code-Only (bot de consola en PowerShell)..." -ForegroundColor Cyan
+        if (-not (Test-Path -LiteralPath (Join-Path $botDir 'ARKANO.cmd'))) {
+            throw "Falta Bot\ARKANO.cmd: sincroniza el bot con .\tools\Sync-Bot.ps1 -BotPath <ruta del bot de consola>."
+        }
+        if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+        Copy-Item -LiteralPath $botDir -Destination $dir -Recurse
+        Copy-Item -LiteralPath $icon -Destination $dir
+        Assert-Files $dir $required 'la versión Code-Only'
+        Write-Size $dir
+        foreach ($t in $Targets) { $sources["CodeOnly|$t"] = $dir }
+    }
 }
 
 if ($SkipInstaller) { Write-Host 'Archivos preparados (sin instaladores: -SkipInstaller).' -ForegroundColor Green; return }
@@ -137,11 +173,12 @@ foreach ($edition in $Editions) {
     foreach ($target in $Targets) {
         $source = $sources["$edition|$target"]
         Write-Host "== Instalador $edition para $target..." -ForegroundColor Cyan
+        $appVersion = $versions["$edition|$target"]; if (-not $appVersion) { $appVersion = $version }
         $before = Get-Date
-        & $iscc /Q "/DEdition=$edition" "/DTarget=$target" "/DAppVersion=$version" "/DSourceDir=$source" "/DOutputDir=$installers" $script
+        & $iscc /Q "/DEdition=$edition" "/DTarget=$target" "/DAppVersion=$appVersion" "/DSourceDir=$source" "/DOutputDir=$installers" $script
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup falló para $edition / $target (código $LASTEXITCODE)." }
         $setup = Get-ChildItem -LiteralPath $installers -Filter '*.exe' | Where-Object { $_.LastWriteTime -ge $before } | Sort-Object LastWriteTime | Select-Object -Last 1
-        $built += [pscustomobject]@{ Edición = $edition; Sistema = $target; Instalador = $setup.Name; MB = [Math]::Round($setup.Length / 1MB, 1) }
+        $built += [pscustomobject]@{ Edición = $edition; Sistema = $target; Versión = $appVersion; Instalador = $setup.Name; MB = [Math]::Round($setup.Length / 1MB, 1) }
     }
 }
 $built | Format-Table -AutoSize | Out-String | Write-Host
