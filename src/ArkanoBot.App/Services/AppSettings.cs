@@ -16,6 +16,9 @@ public sealed class AppSettings
     /// <summary>System | Light | Dark</summary>
     public string Theme { get; set; } = "System";
 
+    /// <summary>System (el de Windows) | es | en</summary>
+    public string Language { get; set; } = L.Auto;
+
     /// <summary>Secciones, ajustes y herramientas usados recientemente (Panel de control).</summary>
     public List<RecentEntry> Recent { get; set; } = [];
 

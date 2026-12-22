@@ -83,10 +83,10 @@ public sealed partial class OperationPanel : UserControl
         var text = result.Message;
         if (result.Success && result.RebootRequired)
         {
-            text += " Algunos cambios se aplicarán por completo después de reiniciar el equipo.";
+            text += L.T(" Algunos cambios se aplicarán por completo después de reiniciar el equipo.");
         }
         Show(result.Success ? InfoBarSeverity.Success : InfoBarSeverity.Error,
-             title ?? (result.Success ? "Listo" : "No se pudo completar"), text, result.RebootRequired);
+             title ?? (result.Success ? L.T("Listo") : L.T("No se pudo completar")), text, result.RebootRequired);
     }
 
     public void Show(InfoBarSeverity severity, string title, string message, bool offerReboot = false)
@@ -111,7 +111,7 @@ public sealed partial class OperationPanel : UserControl
         BusyChanged?.Invoke(this, EventArgs.Empty);
         ResultBar.IsOpen = false;
         ProgressTitle.Text = title;
-        ProgressDetail.Text = "Trabajando...";
+        ProgressDetail.Text = L.T("Trabajando...");
         ProgressCard.Visibility = Visibility.Visible;
         BringIntoViewSoon();
 
@@ -121,7 +121,7 @@ public sealed partial class OperationPanel : UserControl
         }
         OutputText.Text = string.Empty;
         ShowOutputLink.Visibility = Visibility.Collapsed;
-        ShowOutputLink.Content = "Ver la salida de la operación";
+        ShowOutputLink.Content = L.T("Ver la salida de la operación");
         OutputExpander.Visibility = Visibility.Collapsed;
         OutputExpander.IsExpanded = showOutput;
         if (showOutput)
@@ -200,7 +200,7 @@ public sealed partial class OperationPanel : UserControl
         var show = OutputExpander.Visibility != Visibility.Visible;
         OutputExpander.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         OutputExpander.IsExpanded = show;
-        ShowOutputLink.Content = show ? "Ocultar la salida" : "Ver la salida de la operación";
+        ShowOutputLink.Content = show ? L.T("Ocultar la salida") : L.T("Ver la salida de la operación");
     }
 
     private void CopyOutput_Click(object sender, RoutedEventArgs e)
@@ -215,10 +215,10 @@ public sealed partial class OperationPanel : UserControl
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "¿Reiniciar el equipo ahora?",
-            Content = "Guarda tu trabajo antes de continuar. El equipo se reiniciará en 10 segundos.",
-            PrimaryButtonText = "Reiniciar",
-            CloseButtonText = "Más tarde",
+            Title = L.T("¿Reiniciar el equipo ahora?"),
+            Content = L.T("Guarda tu trabajo antes de continuar. El equipo se reiniciará en 10 segundos."),
+            PrimaryButtonText = L.T("Reiniciar"),
+            CloseButtonText = L.T("Más tarde"),
             DefaultButton = ContentDialogButton.Close,
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)
@@ -226,7 +226,7 @@ public sealed partial class OperationPanel : UserControl
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
                 FileName = Path.Combine(Environment.SystemDirectory, "shutdown.exe"),
-                Arguments = "/r /t 10 /c \"ARKANO: reinicio para terminar de aplicar los cambios.\"",
+                Arguments = L.T("/r /t 10 /c \"ARKANO: reinicio para terminar de aplicar los cambios.\""),
                 CreateNoWindow = true,
                 UseShellExecute = false,
             });

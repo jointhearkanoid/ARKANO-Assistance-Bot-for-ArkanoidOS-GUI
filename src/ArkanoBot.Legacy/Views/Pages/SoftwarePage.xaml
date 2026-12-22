@@ -2,15 +2,16 @@
     x:Class="ArkanoBot.Views.Pages.SoftwarePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ArkanoBot.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:controls="clr-namespace:ArkanoBot.Controls"
-    Title="Programas"
+    Title="{loc:T Text='Programas'}"
     ScrollViewer.CanContentScroll="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock Text="Programas" Style="{StaticResource PageSectionStyle}" />
-            <TextBlock Text="Descarga e instalación de programas" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,16" />
+            <TextBlock Text="{loc:T Text='Programas'}" Style="{StaticResource PageSectionStyle}" />
+            <TextBlock Text="{loc:T Text='Descarga e instalación de programas'}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,16" />
 
             <controls:OperationPanel x:Name="Operation" />
             <ui:ProgressRing x:Name="LoadingRing" IsIndeterminate="True" HorizontalAlignment="Left" />
@@ -51,7 +52,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon Symbol="Checkmark12" FontSize="11" Margin="0,0,4,0"
                                                            Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
-                                            <TextBlock Text="Instalado" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            <TextBlock Text="{loc:T Text='Instalado'}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                         </StackPanel>
                                     </Border>
                                 </Grid>
@@ -62,7 +63,7 @@
                                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,2,0,0">
                                     <ui:SymbolIcon Symbol="{Binding Symbol}" FontSize="12" Margin="0,0,6,0"
                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{Binding Category}" Style="{StaticResource SecondaryTextStyle}" />
+                                    <TextBlock Text="{Binding CategoryText}" Style="{StaticResource SecondaryTextStyle}" />
                                 </StackPanel>
                                 <TextBlock Grid.Row="3" Text="{Binding Description}" Style="{StaticResource SecondaryTextStyle}"
                                            TextTrimming="CharacterEllipsis" MaxHeight="48" Margin="0,6,0,0" />

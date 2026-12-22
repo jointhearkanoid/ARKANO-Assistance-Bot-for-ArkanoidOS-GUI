@@ -3,6 +3,7 @@
     x:Class="ArkanoBot.Views.Pages.BloatAppsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ArkanoBot.Localization"
     xmlns:controls="using:ArkanoBot.Controls"
     xmlns:models="using:ArkanoBot.Models"
     Background="Transparent">
@@ -10,23 +11,23 @@
     <ScrollViewer>
         <StackPanel Style="{StaticResource PageContentStyle}">
             <StackPanel Margin="0,0,0,8">
-                <TextBlock Text="Optimización" Style="{StaticResource PageSectionStyle}" />
-                <TextBlock Text="Apps preinstaladas no deseadas" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{loc:T Text='Optimización'}" Style="{StaticResource PageSectionStyle}" />
+                <TextBlock Text="{loc:T Text='Apps preinstaladas no deseadas'}" Style="{StaticResource PageTitleStyle}" />
             </StackPanel>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
-                       Text="Estas apps vienen preinstaladas o se instalan solas como promoción. Se desinstalan sólo para tu usuario y puedes reinstalarlas desde Microsoft Store." />
+                       Text="{loc:T Text='Estas apps vienen preinstaladas o se instalan solas como promoción. Se desinstalan sólo para tu usuario y puedes reinstalarlas desde Microsoft Store.'}" />
 
             <controls:OperationPanel x:Name="Operation" />
             <ProgressRing x:Name="LoadingRing" IsActive="True" HorizontalAlignment="Left" />
             <TextBlock x:Name="EmptyText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
-                       Text="No encontré apps preinstaladas no deseadas. ¡Tu sistema ya está limpio!" />
+                       Text="{loc:T Text='No encontré apps preinstaladas no deseadas. ¡Tu sistema ya está limpio!'}" />
 
             <ContentControl x:Name="Actions" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="8">
                     <StackPanel x:Name="Toolbar" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
-                        <Button Content="Seleccionar todo" Click="SelectAll_Click" />
-                        <Button Content="Desactivar todo" Click="SelectNone_Click" />
-                        <Button x:Name="RemoveButton" Content="Desinstalar las seleccionadas" Style="{StaticResource AccentButtonStyle}" Click="Remove_Click" />
+                        <Button Content="{loc:T Text='Seleccionar todo'}" Click="SelectAll_Click" />
+                        <Button Content="{loc:T Text='Desactivar todo'}" Click="SelectNone_Click" />
+                        <Button x:Name="RemoveButton" Content="{loc:T Text='Desinstalar las seleccionadas'}" Style="{StaticResource AccentButtonStyle}" Click="Remove_Click" />
                     </StackPanel>
                     <ItemsRepeater x:Name="AppList">
                         <ItemsRepeater.Layout>

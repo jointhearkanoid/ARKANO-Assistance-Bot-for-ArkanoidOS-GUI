@@ -34,14 +34,14 @@ public sealed partial class BackupsPage : Page
                 """);
             _backupDir = output.FirstOrDefault(o => o.Str("Kind") == "Dir")?.Str("Path");
             var items = output.Where(o => o.Str("Kind") == "Backup")
-                .Select(o => new BackupItem { Path = o.Str("Path"), Description = o.Str("Description"), Date = o.Date("Date") })
+                .Select(o => new BackupItem { Path = o.Str("Path"), Description = L.Bot(o.Str("Description")), Date = o.Date("Date") })
                 .ToList();
             BackupList.ItemsSource = items;
             EmptyText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude leer las copias de seguridad", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude leer las copias de seguridad"), ex.Message);
         }
         finally
         {
@@ -56,13 +56,13 @@ public sealed partial class BackupsPage : Page
         {
             return;
         }
-        if (!await Dialogs.ConfirmAsync(XamlRoot, "¿Revertir este ajuste?",
-                $"Se restaurarán los valores del Registro guardados antes de aplicar \"{backup.Description}\" ({backup.DateText}).",
-                "Revertir", primaryIsDefault: true))
+        if (!await Dialogs.ConfirmAsync(XamlRoot, L.T("¿Revertir este ajuste?"),
+                L.F("Se restaurarán los valores del Registro guardados antes de aplicar \"{0}\" ({1}).", backup.Description, backup.DateText),
+                L.T("Revertir"), primaryIsDefault: true))
         {
             return;
         }
-        await Operation.RunAsync($"Revirtiendo \"{backup.Description}\"...", "Restore-ArkanoRegBackup",
+        await Operation.RunAsync(L.F("Revirtiendo \"{0}\"...", backup.Description), "Restore-ArkanoRegBackup",
             new Dictionary<string, object> { ["Path"] = backup.Path });
     }
 

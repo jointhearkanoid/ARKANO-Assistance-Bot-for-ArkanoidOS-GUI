@@ -14,6 +14,7 @@ public sealed class SoftwareItem : ObservableObject
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
+    public string CategoryText => L.Bot(Category);
     public string Notes { get; set; } = string.Empty;
     public bool Compatible { get; set; } = true;
     public string IncompatibleReason { get; set; } = string.Empty;
@@ -93,11 +94,11 @@ public sealed class SoftwareItem : ObservableObject
     public string Description =>
         !Compatible ? IncompatibleReason :
         Notes.Length > 0 ? Notes :
-        RecommendedForPlus ? "Recomendado para ArkanoidOS + (Plus) y VIP." :
+        RecommendedForPlus ? L.T("Recomendado para ArkanoidOS + (Plus) y VIP.") :
         string.Empty;
 
-    public string StatusText => Installed ? "Instalado" : "No instalado";
-    public string ActionText => Installed ? "Reinstalar" : "Instalar";
+    public string StatusText => Installed ? L.T("Instalado") : L.T("No instalado");
+    public string ActionText => Installed ? L.T("Reinstalar") : L.T("Instalar");
     public bool CanInstall => Compatible && !IsBusy;
     public Visibility InstalledVisibility => Installed ? Visibility.Visible : Visibility.Collapsed;
     public Visibility BusyVisibility => IsBusy ? Visibility.Visible : Visibility.Collapsed;

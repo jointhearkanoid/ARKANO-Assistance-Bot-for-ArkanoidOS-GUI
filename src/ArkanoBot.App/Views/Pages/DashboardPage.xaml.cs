@@ -11,7 +11,7 @@ namespace ArkanoBot.Views.Pages;
 public sealed class RecentItemView(RecentEntry entry)
 {
     public RecentEntry Entry { get; } = entry;
-    public string Title => Entry.Title;
+    public string Title => L.Bot(Entry.Title);
     public string Glyph => Entry.Glyph;
     public string When => RecentService.Describe(Entry.When);
 }
@@ -66,12 +66,12 @@ public sealed partial class DashboardPage : Page
     private void ShowMetrics()
     {
         CpuGauge.Value = _metrics.CpuPercent;
-        CpuDetail.Text = $"{Environment.ProcessorCount} procesadores lógicos";
+        CpuDetail.Text = L.F("{0} procesadores lógicos", Environment.ProcessorCount);
         RamGauge.Value = _metrics.MemoryPercent;
-        RamDetail.Text = $"{_metrics.MemoryUsedGB:0.0} GB de {_metrics.MemoryTotalGB:0.0} GB";
+        RamDetail.Text = L.F("{0:0.0} GB de {1:0.0} GB", _metrics.MemoryUsedGB, _metrics.MemoryTotalGB);
         DiskGauge.Value = _metrics.DiskPercent;
-        DiskTitle.Text = $"Disco del sistema ({_metrics.SystemDrive})";
-        DiskDetail.Text = $"{_metrics.DiskFreeGB:0.0} GB libres de {_metrics.DiskTotalGB:0.0} GB";
+        DiskTitle.Text = L.F("Disco del sistema ({0})", _metrics.SystemDrive);
+        DiskDetail.Text = L.F("{0:0.0} GB libres de {1:0.0} GB", _metrics.DiskFreeGB, _metrics.DiskTotalGB);
     }
 
     // --- Usado recientemente ------------------------------------------------------------------------
@@ -128,6 +128,6 @@ public sealed partial class DashboardPage : Page
         RamText.Text = info.RamLine;
         GpuText.Text = string.IsNullOrWhiteSpace(info.Graphics) ? "—" : info.Graphics.Replace(" | ", Environment.NewLine);
         DiskText.Text = info.DiskLine;
-        CollectedText.Text = $"Datos recopilados a las {info.CollectedAt.LocalDateTime:HH:mm}. Sólo se guardan en este equipo y se vuelven a recopilar cada hora; el rendimiento en vivo no se guarda.";
+        CollectedText.Text = L.F("Datos recopilados a las {0:HH:mm}. Sólo se guardan en este equipo y se vuelven a recopilar cada hora; el rendimiento en vivo no se guarda.", info.CollectedAt.LocalDateTime);
     }
 }

@@ -2,6 +2,8 @@ using System.Runtime.InteropServices;
 using ArkanoBot.Services;
 using ArkanoBot.Views;
 using ArkanoBot.Views.Onboarding;
+using ArkanoBot.Views.Pages;
+using Microsoft.UI;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -9,6 +11,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Graphics;
+using Windows.UI;
 
 namespace ArkanoBot;
 
@@ -35,6 +38,10 @@ public sealed partial class MainWindow : Window
         }
 
         ApplyTheme(AppSettings.Current.Theme);
+        if (Content is FrameworkElement root)
+        {
+            root.ActualThemeChanged += (_, _) => UpdateCaptionButtons();
+        }
 
         // Primer inicio: asistente de bienvenida. Después: directo a la pantalla principal.
         if (AppSettings.Current.OnboardingCompleted)
@@ -65,7 +72,35 @@ public sealed partial class MainWindow : Window
                 "Dark" => ElementTheme.Dark,
                 _ => ElementTheme.Default,
             };
+            UpdateCaptionButtons();
         }
+    }
+
+    // Los botones de minimizar, maximizar y cerrar los dibuja Windows y no siguen el tema de la app:
+    // sin esto, sus iconos quedan negros sobre el fondo oscuro.
+    private void UpdateCaptionButtons()
+    {
+        var dark = (Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
+        var foreground = dark ? Colors.White : Colors.Black;
+        var overlay = dark ? (byte)0xFF : (byte)0x00;
+        var bar = AppWindow.TitleBar;
+        bar.ButtonForegroundColor = foreground;
+        bar.ButtonHoverForegroundColor = foreground;
+        bar.ButtonPressedForegroundColor = foreground;
+        bar.ButtonInactiveForegroundColor = dark ? Color.FromArgb(0xFF, 0x9A, 0x9A, 0x9A) : Color.FromArgb(0xFF, 0x7A, 0x7A, 0x7A);
+        bar.ButtonBackgroundColor = Colors.Transparent;
+        bar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        bar.ButtonHoverBackgroundColor = Color.FromArgb(0x18, overlay, overlay, overlay);
+        bar.ButtonPressedBackgroundColor = Color.FromArgb(0x10, overlay, overlay, overlay);
+    }
+
+    /// <summary>Aplica el idioma y vuelve a crear la pantalla principal para que todos los textos cambien.</summary>
+    public void ApplyLanguage(string language)
+    {
+        App.SetLanguage(language);
+        OptimizationPage.ResetCatalog();
+        RootFrame.Navigate(typeof(ShellPage), "Settings", new SuppressNavigationTransitionInfo());
+        RootFrame.BackStack.Clear();
     }
 
     private void ResizeAndCenter(int width, int height)

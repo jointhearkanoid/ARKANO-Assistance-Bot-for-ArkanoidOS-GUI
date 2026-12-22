@@ -2,17 +2,18 @@
     x:Class="ArkanoBot.Views.Pages.ProtectionPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ArkanoBot.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:controls="clr-namespace:ArkanoBot.Controls"
-    Title="Protección del sistema"
+    Title="{loc:T Text='Protección del sistema'}"
     ScrollViewer.CanContentScroll="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock Text="Protección del sistema" Style="{StaticResource PageSectionStyle}" />
-            <TextBlock Text="Protección del sistema y puntos de restauración" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="{loc:T Text='Protección del sistema'}" Style="{StaticResource PageSectionStyle}" />
+            <TextBlock Text="{loc:T Text='Protección del sistema y puntos de restauración'}" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Style="{StaticResource BodyStyle}" Margin="0,8,0,16"
-                       Text="Activa la Protección del sistema en la unidad de ArkanoidOS para crear puntos de restauración y volver atrás si algo sale mal." />
+                       Text="{loc:T Text='Activa la Protección del sistema en la unidad de ArkanoidOS para crear puntos de restauración y volver atrás si algo sale mal.'}" />
 
             <!-- Estado -->
             <ui:Card Padding="20" Margin="0,0,0,8">
@@ -24,11 +25,11 @@
                     </Grid.ColumnDefinitions>
                     <ui:SymbolIcon x:Name="StatusIcon" Symbol="ShieldCheckmark24" FontSize="40" Margin="0,0,20,0" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="StatusTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Text="Comprobando..."
+                        <TextBlock x:Name="StatusTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Text="{loc:T Text='Comprobando...'}"
                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                         <TextBlock x:Name="StatusDetail" Style="{StaticResource SecondaryTextStyle}" Margin="0,2,0,0" />
                     </StackPanel>
-                    <ui:Button Grid.Column="2" VerticalAlignment="Center" ToolTip="Actualizar" Click="Refresh_Click">
+                    <ui:Button Grid.Column="2" VerticalAlignment="Center" ToolTip="{loc:T Text='Actualizar'}" Click="Refresh_Click">
                         <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
                     </ui:Button>
                 </Grid>
@@ -37,31 +38,31 @@
             <controls:OperationPanel x:Name="Operation" />
 
             <StackPanel x:Name="Actions">
-                <controls:SettingRow Symbol="Shield24" Header="Activar la Protección del sistema"
-                                     Description="Elige cuánto espacio del disco pueden ocupar los puntos de restauración.">
+                <controls:SettingRow Symbol="Shield24" Header="{loc:T Text='Activar la Protección del sistema'}"
+                                     Description="{loc:T Text='Elige cuánto espacio del disco pueden ocupar los puntos de restauración.'}">
                     <StackPanel Orientation="Horizontal">
                         <ui:NumberBox x:Name="MaxPercentBox" Value="10" Minimum="1" Maximum="50" MaxDecimalPlaces="0"
-                                      SpinButtonPlacementMode="Compact" Width="120" ToolTip="Porcentaje máximo del disco" />
-                        <TextBlock Text="% del disco" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource BodyStyle}" />
-                        <ui:Button x:Name="EnableButton" Content="Activar" Click="Enable_Click" />
+                                      SpinButtonPlacementMode="Compact" Width="120" ToolTip="{loc:T Text='Porcentaje máximo del disco'}" />
+                        <TextBlock Text="{loc:T Text='% del disco'}" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource BodyStyle}" />
+                        <ui:Button x:Name="EnableButton" Content="{loc:T Text='Activar'}" Click="Enable_Click" />
                     </StackPanel>
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Save24" Header="Crear un punto de restauración"
-                                     Description="¡No lo uses en exceso: los puntos ocupan espacio en el disco!">
+                <controls:SettingRow Symbol="Save24" Header="{loc:T Text='Crear un punto de restauración'}"
+                                     Description="{loc:T Text='¡No lo uses en exceso: los puntos ocupan espacio en el disco!'}">
                     <StackPanel Orientation="Horizontal">
-                        <ui:TextBox x:Name="NameBox" PlaceholderText="Nombre del punto" Width="260" MaxLength="200" Margin="0,0,8,0" />
-                        <ui:Button x:Name="CreateButton" Content="Crear" Click="Create_Click" />
+                        <ui:TextBox x:Name="NameBox" PlaceholderText="{loc:T Text='Nombre del punto'}" Width="260" MaxLength="200" Margin="0,0,8,0" />
+                        <ui:Button x:Name="CreateButton" Content="{loc:T Text='Crear'}" Click="Create_Click" />
                     </StackPanel>
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="History24" Header="Restaurar sistema"
-                                     Description="Abre la utilidad de Windows para volver a un punto de restauración anterior.">
-                    <ui:Button Content="Abrir" MinWidth="96" Click="OpenRestore_Click" />
+                <controls:SettingRow Symbol="History24" Header="{loc:T Text='Restaurar sistema'}"
+                                     Description="{loc:T Text='Abre la utilidad de Windows para volver a un punto de restauración anterior.'}">
+                    <ui:Button Content="{loc:T Text='Abrir'}" MinWidth="96" Click="OpenRestore_Click" />
                 </controls:SettingRow>
             </StackPanel>
 
-            <TextBlock Text="Puntos de restauración existentes" Style="{StaticResource GroupHeaderStyle}" />
+            <TextBlock Text="{loc:T Text='Puntos de restauración existentes'}" Style="{StaticResource GroupHeaderStyle}" />
             <TextBlock x:Name="NoPointsText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
-                       Text="Todavía no hay puntos de restauración." />
+                       Text="{loc:T Text='Todavía no hay puntos de restauración.'}" />
             <ItemsControl x:Name="PointList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

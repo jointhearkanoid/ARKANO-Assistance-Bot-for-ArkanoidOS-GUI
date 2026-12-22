@@ -2,40 +2,41 @@
     x:Class="ArkanoBot.Views.Pages.BackupsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ArkanoBot.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:controls="clr-namespace:ArkanoBot.Controls"
-    Title="Revertir ajustes aplicados"
+    Title="{loc:T Text='Revertir ajustes aplicados'}"
     ScrollViewer.CanContentScroll="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageContentStyle}">
             <Grid Margin="0,0,0,8">
                 <StackPanel Orientation="Horizontal">
-                    <ui:Button Appearance="Transparent" Padding="8" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Volver" Click="Back_Click">
+                    <ui:Button Appearance="Transparent" Padding="8" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="{loc:T Text='Volver'}" Click="Back_Click">
                         <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowLeft24" /></ui:Button.Icon>
                     </ui:Button>
                     <StackPanel>
-                        <TextBlock Text="Optimización" Style="{StaticResource PageSectionStyle}" />
-                        <TextBlock Text="Revertir ajustes aplicados" Style="{StaticResource PageTitleStyle}" />
+                        <TextBlock Text="{loc:T Text='Optimización'}" Style="{StaticResource PageSectionStyle}" />
+                        <TextBlock Text="{loc:T Text='Revertir ajustes aplicados'}" Style="{StaticResource PageTitleStyle}" />
                     </StackPanel>
                 </StackPanel>
-                <ui:Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Content="Abrir la carpeta" Click="OpenFolder_Click">
+                <ui:Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Content="{loc:T Text='Abrir la carpeta'}" Click="OpenFolder_Click">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="FolderOpen24" /></ui:Button.Icon>
                 </ui:Button>
             </Grid>
             <TextBlock Style="{StaticResource BodyStyle}" Margin="0,0,0,16"
-                       Text="Cada vez que aplicas un ajuste, ARKANO guarda los valores anteriores del Registro. Al revertir se restauran tal como estaban. Los servicios detenidos o el plan de energía no se revierten desde aquí." />
+                       Text="{loc:T Text='Cada vez que aplicas un ajuste, ARKANO guarda los valores anteriores del Registro. Al revertir se restauran tal como estaban. Los servicios detenidos o el plan de energía no se revierten desde aquí.'}" />
 
             <controls:OperationPanel x:Name="Operation" />
             <ui:ProgressRing x:Name="LoadingRing" IsIndeterminate="True" HorizontalAlignment="Left" />
             <TextBlock x:Name="EmptyText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
-                       Text="Todavía no hay copias de seguridad de ajustes." />
+                       Text="{loc:T Text='Todavía no hay copias de seguridad de ajustes.'}" />
 
             <ItemsControl x:Name="BackupList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <controls:SettingRow Symbol="Clock24" Header="{Binding Description}" Description="{Binding DateText}">
-                            <ui:Button Content="Revertir" MinWidth="96" Tag="{Binding}" Click="Restore_Click" />
+                            <ui:Button Content="{loc:T Text='Revertir'}" MinWidth="96" Tag="{Binding}" Click="Restore_Click" />
                         </controls:SettingRow>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -33,12 +33,12 @@ public partial class DashboardPage : Page
     {
         _metrics.Update();
         CpuGauge.Value = _metrics.CpuPercent;
-        CpuDetail.Text = $"{Environment.ProcessorCount} procesadores lógicos";
+        CpuDetail.Text = L.F("{0} procesadores lógicos", Environment.ProcessorCount);
         RamGauge.Value = _metrics.MemoryPercent;
-        RamDetail.Text = $"{_metrics.MemoryUsedGB:0.0} GB de {_metrics.MemoryTotalGB:0.0} GB";
+        RamDetail.Text = L.F("{0:0.0} GB de {1:0.0} GB", _metrics.MemoryUsedGB, _metrics.MemoryTotalGB);
         DiskGauge.Value = _metrics.DiskPercent;
-        DiskTitle.Text = $"Disco del sistema ({_metrics.SystemDrive})";
-        DiskDetail.Text = $"{_metrics.DiskFreeGB:0.0} GB libres de {_metrics.DiskTotalGB:0.0} GB";
+        DiskTitle.Text = L.F("Disco del sistema ({0})", _metrics.SystemDrive);
+        DiskDetail.Text = L.F("{0:0.0} GB libres de {1:0.0} GB", _metrics.DiskFreeGB, _metrics.DiskTotalGB);
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
@@ -48,13 +48,13 @@ public partial class DashboardPage : Page
         ErrorBar.IsOpen = false;
         LoadingBar.Visibility = Visibility.Visible;
         RefreshButton.IsEnabled = false;
-        EngineCard.Header = "Iniciando el motor…";
-        EngineDetail.Text = $"Windows PowerShell {PowerShellRuntime.InstalledVersion ?? "no encontrado"}";
+        EngineCard.Header = L.T("Iniciando el motor…");
+        EngineDetail.Text = $"Windows PowerShell {PowerShellRuntime.InstalledVersion ?? L.T("no encontrado")}";
         try
         {
             await ArkanoBotService.Instance.InitializeAsync();
-            EngineCard.Header = "Motor listo";
-            EngineDetail.Text = $"Windows PowerShell {ArkanoBotService.Instance.EngineVersion} · módulos del bot cargados";
+            EngineCard.Header = L.T("Motor listo");
+            EngineDetail.Text = L.F("Windows PowerShell {0} · módulos del bot cargados", ArkanoBotService.Instance.EngineVersion);
 
             var info = await SystemInfoService.GetAsync();
             EditionText.Text = info.EditionLine;
@@ -70,7 +70,7 @@ public partial class DashboardPage : Page
             AppLog.Error("No se pudieron cargar los datos del equipo", ex);
             if (!ArkanoBotService.Instance.IsReady)
             {
-                EngineCard.Header = "El motor no pudo iniciar";
+                EngineCard.Header = L.T("El motor no pudo iniciar");
             }
             ErrorBar.Message = ex.Message;
             ErrorBar.IsOpen = true;

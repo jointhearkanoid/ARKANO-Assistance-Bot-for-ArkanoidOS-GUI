@@ -106,21 +106,21 @@ internal sealed class ArkanoHostUI(Action<string> onMessage, Action<string> onPr
     private void Emit(string text) => onMessage(text);
 
     // En la GUI el bot nunca pregunta por consola (modo -Gui); si algo lo intenta, se informa del error.
-    public override string ReadLine() => throw new NotSupportedException("La GUI no admite entrada por consola.");
-    public override SecureString ReadLineAsSecureString() => throw new NotSupportedException("La GUI no admite entrada por consola.");
+    public override string ReadLine() => throw new NotSupportedException(L.T("La GUI no admite entrada por consola."));
+    public override SecureString ReadLineAsSecureString() => throw new NotSupportedException(L.T("La GUI no admite entrada por consola."));
 
     public override Dictionary<string, PSObject> Prompt(string caption, string message, Collection<FieldDescription> descriptions) =>
-        throw new NotSupportedException("La GUI no admite entrada por consola.");
+        throw new NotSupportedException(L.T("La GUI no admite entrada por consola."));
 
     public override int PromptForChoice(string caption, string message, Collection<ChoiceDescription> choices, int defaultChoice) =>
         defaultChoice;   // p. ej. confirmaciones de cmdlets: se toma la opción predeterminada
 
     public override PSCredential PromptForCredential(string caption, string message, string userName, string targetName) =>
-        throw new NotSupportedException("La GUI no admite pedir credenciales por consola.");
+        throw new NotSupportedException(L.T("La GUI no admite pedir credenciales por consola."));
 
     public override PSCredential PromptForCredential(string caption, string message, string userName, string targetName,
         PSCredentialTypes allowedCredentialTypes, PSCredentialUIOptions options) =>
-        throw new NotSupportedException("La GUI no admite pedir credenciales por consola.");
+        throw new NotSupportedException(L.T("La GUI no admite pedir credenciales por consola."));
 }
 
 /// <summary>Consola ficticia: el bot sólo consulta su ancho para dar formato a los marcos de texto.</summary>
@@ -140,7 +140,7 @@ internal sealed class ArkanoRawUI : PSHostRawUserInterface
 
     public override void FlushInputBuffer() { }
     public override BufferCell[,] GetBufferContents(Rectangle rectangle) => new BufferCell[0, 0];
-    public override KeyInfo ReadKey(ReadKeyOptions options) => throw new NotSupportedException("La GUI no admite entrada por consola.");
+    public override KeyInfo ReadKey(ReadKeyOptions options) => throw new NotSupportedException(L.T("La GUI no admite entrada por consola."));
     public override void ScrollBufferContents(Rectangle source, Coordinates destination, Rectangle clip, BufferCell fill) { }
     public override void SetBufferContents(Coordinates origin, BufferCell[,] contents) { }
     public override void SetBufferContents(Rectangle rectangle, BufferCell fill) { }

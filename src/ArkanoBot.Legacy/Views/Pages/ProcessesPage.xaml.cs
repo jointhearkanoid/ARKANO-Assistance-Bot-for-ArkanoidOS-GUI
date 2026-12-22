@@ -51,7 +51,7 @@ public partial class ProcessesPage : Page, IArkanoPage
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude leer los procesos", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude leer los procesos"), ex.Message);
         }
         finally
         {
@@ -79,7 +79,7 @@ public partial class ProcessesPage : Page, IArkanoPage
         };
         var list = view.ToList();
         ProcessList.ItemsSource = list;
-        CountText.Text = $"{list.Count} de {_all.Count} procesos";
+        CountText.Text = L.F("{0} de {1} procesos", list.Count, _all.Count);
         UpdateButtons();
     }
 
@@ -114,13 +114,13 @@ public partial class ProcessesPage : Page, IArkanoPage
         {
             return;
         }
-        if (!await Dialogs.ConfirmAsync($"¿Terminar {p.Name} (PID {p.Pid})?",
-                (tree ? "También se terminarán todos sus procesos hijos. " : string.Empty) + "Se perderán los datos que no se hayan guardado.",
-                "Terminar"))
+        if (!await Dialogs.ConfirmAsync(L.F("¿Terminar {0} (PID {1})?", p.Name, p.Pid),
+                (tree ? L.T("También se terminarán todos sus procesos hijos. ") : string.Empty) + L.T("Se perderán los datos que no se hayan guardado."),
+                L.T("Terminar")))
         {
             return;
         }
-        var result = await Operation.RunAsync($"Terminando {p.Name}...", "Stop-ArkanoProcess",
+        var result = await Operation.RunAsync(L.F("Terminando {0}...", p.Name), "Stop-ArkanoProcess",
             new Dictionary<string, object> { ["Target"] = p.Pid.ToString(CultureInfo.InvariantCulture), ["Tree"] = tree });
         if (result.Success)
         {

@@ -7,15 +7,15 @@ namespace ArkanoBot.Services;
 public static class Dialogs
 {
     public static async Task<bool> ConfirmAsync(XamlRoot root, string title, string message,
-        string primaryText = "Continuar", string closeText = "Cancelar", bool primaryIsDefault = false)
+        string? primaryText = null, string? closeText = null, bool primaryIsDefault = false)
     {
         var dialog = new ContentDialog
         {
             XamlRoot = root,
             Title = title,
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-            PrimaryButtonText = primaryText,
-            CloseButtonText = closeText,
+            PrimaryButtonText = primaryText ?? L.T("Continuar"),
+            CloseButtonText = closeText ?? L.T("Cancelar"),
             DefaultButton = primaryIsDefault ? ContentDialogButton.Primary : ContentDialogButton.Close,
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
@@ -32,7 +32,7 @@ public static class Dialogs
         panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new TextBlock
         {
-            Text = $"Para confirmar, escribe {expected}:",
+            Text = L.F("Para confirmar, escribe {0}:", expected),
             Margin = new Thickness(0, 12, 0, 0),
             Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
         });
@@ -42,8 +42,8 @@ public static class Dialogs
             XamlRoot = root,
             Title = title,
             Content = panel,
-            PrimaryButtonText = primaryText,
-            CloseButtonText = "Cancelar",
+            PrimaryButtonText = primaryText ?? L.T("Continuar"),
+            CloseButtonText = L.T("Cancelar"),
             DefaultButton = ContentDialogButton.Close,
             IsPrimaryButtonEnabled = false,
         };
@@ -59,7 +59,7 @@ public static class Dialogs
             XamlRoot = root,
             Title = title,
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-            CloseButtonText = "Aceptar",
+            CloseButtonText = L.T("Aceptar"),
         };
         await dialog.ShowAsync();
     }

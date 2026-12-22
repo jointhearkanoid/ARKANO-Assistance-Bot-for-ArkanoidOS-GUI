@@ -5,6 +5,7 @@
     x:Class="ArkanoBot.Views.Pages.OfficePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ArkanoBot.Localization"
     xmlns:controls="using:ArkanoBot.Controls"
     xmlns:local="using:ArkanoBot.Views.Pages"
     Background="Transparent">
@@ -12,18 +13,18 @@
     <ScrollViewer>
         <StackPanel Style="{StaticResource PageContentStyle}">
             <StackPanel Margin="0,0,0,8">
-                <TextBlock Text="Caja de herramientas" Style="{StaticResource PageSectionStyle}" />
-                <TextBlock Text="Activar Office" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{loc:T Text='Caja de herramientas'}" Style="{StaticResource PageSectionStyle}" />
+                <TextBlock Text="{loc:T Text='Activar Office'}" Style="{StaticResource PageTitleStyle}" />
             </StackPanel>
             <TextBlock TextWrapping="Wrap"
-                       Text="ARKANO activa Office con los scripts oficiales de Office (OSPP.VBS) y TU clave de licencia, ya sea comprada o por volumen, sin usar activadores de terceros." />
+                       Text="{loc:T Text='ARKANO activa Office con los scripts oficiales de Office (OSPP.VBS) y TU clave de licencia, ya sea comprada o por volumen, sin usar activadores de terceros.'}" />
             <TextBlock x:Name="ProductsText" Style="{StaticResource SecondaryTextStyle}" Margin="0,0,0,8" />
 
-            <InfoBar x:Name="NotInstalledBar" Severity="Warning" IsClosable="False" Title="Office no está disponible" />
+            <InfoBar x:Name="NotInstalledBar" Severity="Warning" IsClosable="False" Title="{loc:T Text='Office no está disponible'}" />
             <InfoBar x:Name="M365Bar" Severity="Informational" IsClosable="False" Title="Microsoft 365"
-                     Message="Microsoft 365 se activa iniciando sesión con tu cuenta en cualquier app de Office.">
+                     Message="{loc:T Text='Microsoft 365 se activa iniciando sesión con tu cuenta en cualquier app de Office.'}">
                 <InfoBar.ActionButton>
-                    <Button Content="Abrir mi cuenta" Click="Account_Click" />
+                    <Button Content="{loc:T Text='Abrir mi cuenta'}" Click="Account_Click" />
                 </InfoBar.ActionButton>
             </InfoBar>
             <ProgressRing x:Name="LoadingRing" IsActive="True" HorizontalAlignment="Left" />
@@ -33,11 +34,11 @@
                 <StackPanel Spacing="6">
                     <!-- Licencias instaladas -->
                     <Grid Margin="0,12,0,0">
-                        <TextBlock Text="Claves de producto instaladas" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
-                        <Button HorizontalAlignment="Right" Content="Ver estado detallado (/dstatus)" Click="Status_Click" />
+                        <TextBlock Text="{loc:T Text='Claves de producto instaladas'}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Content="{loc:T Text='Ver estado detallado (/dstatus)'}" Click="Status_Click" />
                     </Grid>
                     <TextBlock x:Name="NoLicensesText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
-                               Text="No hay claves de producto instaladas en Office." />
+                               Text="{loc:T Text='No hay claves de producto instaladas en Office.'}" />
                     <ItemsRepeater x:Name="LicenseList">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="6" />
@@ -45,23 +46,23 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="local:OfficeLicense">
                                 <controls:SettingRow Glyph="&#xE8D7;" Header="{x:Bind Name}" Description="{x:Bind Caption}">
-                                    <Button Content="Desinstalar clave" Tag="{x:Bind}" Click="RemoveKey_Click" />
+                                    <Button Content="{loc:T Text='Desinstalar clave'}" Tag="{x:Bind}" Click="RemoveKey_Click" />
                                 </controls:SettingRow>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
 
                     <!-- Asistente de activación -->
-                    <TextBlock Text="Asistente de activación" Style="{StaticResource GroupHeaderStyle}" />
+                    <TextBlock Text="{loc:T Text='Asistente de activación'}" Style="{StaticResource GroupHeaderStyle}" />
                     <Border Style="{StaticResource ArkanoCardStyle}">
                         <StackPanel Spacing="12">
                             <TextBlock Style="{StaticResource SecondaryTextStyle}"
-                                       Text="Pasos: 1) desinstalar las claves que elijas (/unpkey), 2) registrar tu clave (/inpkey), 3) [opcional] servidor KMS de tu organización (/sethst, /setprt) y 4) activar (/act)." />
-                            <TextBox x:Name="KeyBox" Header="Tu clave de licencia" PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+                                       Text="{loc:T Text='Pasos: 1) desinstalar las claves que elijas (/unpkey), 2) registrar tu clave (/inpkey), 3) [opcional] servidor KMS de tu organización (/sethst, /setprt) y 4) activar (/act).'}" />
+                            <TextBox x:Name="KeyBox" Header="{loc:T Text='Tu clave de licencia'}" PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
                                      CharacterCasing="Upper" MaxLength="29" Width="340" HorizontalAlignment="Left"
                                      FontFamily="Cascadia Mono, Consolas" />
                             <StackPanel x:Name="RemovePanel" Spacing="4">
-                                <TextBlock Text="Desinstalar antes estas claves (recomendado si cambias de clave o de edición):" TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:T Text='Desinstalar antes estas claves (recomendado si cambias de clave o de edición):'}" TextWrapping="Wrap" />
                                 <ItemsRepeater x:Name="RemoveList">
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="local:OfficeLicense">
@@ -75,25 +76,25 @@
                             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                                 <Expander.Header>
                                     <StackPanel Padding="0,10">
-                                        <TextBlock Text="Módulo KMS de empresa (opcional)" />
-                                        <TextBlock Text="Desactivado por defecto. Sólo para claves por volumen de tu organización." Style="{StaticResource SecondaryTextStyle}" />
+                                        <TextBlock Text="{loc:T Text='Módulo KMS de empresa (opcional)'}" />
+                                        <TextBlock Text="{loc:T Text='Desactivado por defecto. Sólo para claves por volumen de tu organización.'}" Style="{StaticResource SecondaryTextStyle}" />
                                     </StackPanel>
                                 </Expander.Header>
                                 <StackPanel Spacing="12">
                                     <TextBlock TextWrapping="Wrap"
-                                               Text="Actívalo sólo si tu clave es por volumen (KMS) y tu organización te indicó su servidor KMS. El uso de este módulo y del servidor que indiques corre bajo tu responsabilidad." />
-                                    <ToggleSwitch x:Name="KmsToggle" Header="Usar el servidor KMS de mi organización en esta activación"
+                                               Text="{loc:T Text='Actívalo sólo si tu clave es por volumen (KMS) y tu organización te indicó su servidor KMS. El uso de este módulo y del servidor que indiques corre bajo tu responsabilidad.'}" />
+                                    <ToggleSwitch x:Name="KmsToggle" Header="{loc:T Text='Usar el servidor KMS de mi organización en esta activación'}"
                                                   Toggled="Kms_Toggled" />
                                     <StackPanel x:Name="KmsFields" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
-                                        <TextBox x:Name="KmsHostBox" Header="Nombre o IP del servidor KMS" Width="280" />
-                                        <NumberBox x:Name="KmsPortBox" Header="Puerto" Value="1688" Minimum="1" Maximum="65535"
+                                        <TextBox x:Name="KmsHostBox" Header="{loc:T Text='Nombre o IP del servidor KMS'}" Width="280" />
+                                        <NumberBox x:Name="KmsPortBox" Header="{loc:T Text='Puerto'}" Value="1688" Minimum="1" Maximum="65535"
                                                    SpinButtonPlacementMode="Compact" Width="120" />
                                     </StackPanel>
-                                    <Button Content="Quitar el servidor KMS configurado (/remhst)" Click="RemoveKms_Click" />
+                                    <Button Content="{loc:T Text='Quitar el servidor KMS configurado (/remhst)'}" Click="RemoveKms_Click" />
                                 </StackPanel>
                             </Expander>
 
-                            <Button Content="Activar Office" Style="{StaticResource AccentButtonStyle}" Click="Activate_Click" />
+                            <Button Content="{loc:T Text='Activar Office'}" Style="{StaticResource AccentButtonStyle}" Click="Activate_Click" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

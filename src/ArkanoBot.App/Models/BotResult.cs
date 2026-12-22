@@ -18,7 +18,7 @@ public sealed record BotResult(bool Success, string Message, bool RebootRequired
         }
         return new BotResult(
             Success: obj.Properties["Success"]?.Value is true,
-            Message: obj.Properties["Message"]?.Value?.ToString() ?? string.Empty,
+            Message: L.Bot(obj.Properties["Message"]?.Value?.ToString()),
             RebootRequired: obj.Properties["RebootRequired"]?.Value is true,
             Data: data);
     }

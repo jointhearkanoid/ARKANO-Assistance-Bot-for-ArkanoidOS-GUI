@@ -3,6 +3,7 @@
     x:Class="ArkanoBot.Views.Pages.OptimizationPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ArkanoBot.Localization"
     xmlns:controls="using:ArkanoBot.Controls"
     xmlns:models="using:ArkanoBot.Models"
     NavigationCacheMode="Enabled"
@@ -11,15 +12,15 @@
     <ScrollViewer>
         <StackPanel Style="{StaticResource PageContentStyle}">
             <StackPanel Margin="0,0,0,8">
-                <TextBlock Text="Optimización" Style="{StaticResource PageSectionStyle}" />
-                <TextBlock Text="Optimizar el sistema" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{loc:T Text='Optimización'}" Style="{StaticResource PageSectionStyle}" />
+                <TextBlock Text="{loc:T Text='Optimizar el sistema'}" Style="{StaticResource PageTitleStyle}" />
             </StackPanel>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
-                       Text="Ajustes de rendimiento, privacidad y servicios aplicados con los archivos .reg de ArkanoidOS. Los archivos originales no se modifican: puedes aplicarlos completos o elegir entrada por entrada, y cada ajuste crea una copia de seguridad que se puede revertir." />
+                       Text="{loc:T Text='Ajustes de rendimiento, privacidad y servicios aplicados con los archivos .reg de ArkanoidOS. Los archivos originales no se modifican: puedes aplicarlos completos o elegir entrada por entrada, y cada ajuste crea una copia de seguridad que se puede revertir.'}" />
 
             <!-- Grupos de ajustes -->
-            <TextBlock Text="Ajustes por categoría" Style="{StaticResource GroupHeaderStyle}" />
-            <InfoBar x:Name="ErrorBar" Severity="Error" Title="No pude cargar el catálogo de ajustes" />
+            <TextBlock Text="{loc:T Text='Ajustes por categoría'}" Style="{StaticResource GroupHeaderStyle}" />
+            <InfoBar x:Name="ErrorBar" Severity="Error" Title="{loc:T Text='No pude cargar el catálogo de ajustes'}" />
             <ProgressRing x:Name="LoadingRing" IsActive="True" HorizontalAlignment="Left" />
             <ItemsRepeater x:Name="CategoryList">
                 <ItemsRepeater.Layout>
@@ -58,18 +59,18 @@
             </ItemsRepeater>
 
             <!-- Herramientas -->
-            <TextBlock Text="Herramientas" Style="{StaticResource GroupHeaderStyle}" />
-            <controls:SettingRow Glyph="&#xE7A7;" Header="Revertir ajustes aplicados"
-                                 Description="Restaura el Registro como estaba antes de aplicar un ajuste.">
-                <Button Content="Abrir" Click="Backups_Click" MinWidth="96" />
+            <TextBlock Text="{loc:T Text='Herramientas'}" Style="{StaticResource GroupHeaderStyle}" />
+            <controls:SettingRow Glyph="&#xE7A7;" Header="{loc:T Text='Revertir ajustes aplicados'}"
+                                 Description="{loc:T Text='Restaura el Registro como estaba antes de aplicar un ajuste.'}">
+                <Button Content="{loc:T Text='Abrir'}" Click="Backups_Click" MinWidth="96" />
             </controls:SettingRow>
-            <controls:SettingRow Glyph="&#xE7E8;" Header="Programas de inicio"
-                                 Description="Elige qué programas se inician con Windows (igual que en el Administrador de tareas).">
-                <Button Content="Abrir" Click="Startup_Click" MinWidth="96" />
+            <controls:SettingRow Glyph="&#xE7E8;" Header="{loc:T Text='Programas de inicio'}"
+                                 Description="{loc:T Text='Elige qué programas se inician con Windows (igual que en el Administrador de tareas).'}">
+                <Button Content="{loc:T Text='Abrir'}" Click="Startup_Click" MinWidth="96" />
             </controls:SettingRow>
-            <controls:SettingRow Glyph="&#xE74D;" Header="Apps preinstaladas no deseadas"
-                                 Description="Desinstala apps como juegos promocionales o accesos directos de publicidad (se pueden reinstalar desde Microsoft Store).">
-                <Button Content="Abrir" Click="Bloat_Click" MinWidth="96" />
+            <controls:SettingRow Glyph="&#xE74D;" Header="{loc:T Text='Apps preinstaladas no deseadas'}"
+                                 Description="{loc:T Text='Desinstala apps como juegos promocionales o accesos directos de publicidad (se pueden reinstalar desde Microsoft Store).'}">
+                <Button Content="{loc:T Text='Abrir'}" Click="Bloat_Click" MinWidth="96" />
             </controls:SettingRow>
         </StackPanel>
     </ScrollViewer>

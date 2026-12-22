@@ -38,7 +38,7 @@ public sealed partial class ReadyPage : Page
             _collectFailed = true;
             CollectingPanel.Visibility = Visibility.Collapsed;
             StartButton.IsEnabled = true;
-            StartButton.Content = "Continue";
+            StartButton.Content = L.T("Continuar");
             ErrorBar.IsOpen = true;
         }
     }

@@ -55,7 +55,7 @@ public sealed class ArkanoBotService
         var botRoot = AppInfo.BotFolder;
         if (!File.Exists(Path.Combine(botRoot, "ARKANO.ps1")))
         {
-            throw new ArkanoBotException($"No se encontró el motor del bot en '{botRoot}'. Reinstala ARKANO.");
+            throw new ArkanoBotException(L.F("No se encontró el motor del bot en '{0}'. Reinstala ARKANO.", botRoot));
         }
 
         // Los módulos del sistema (Defender, Appx, ...) viven en la ruta de Windows PowerShell.
@@ -88,7 +88,7 @@ public sealed class ArkanoBotService
         ps.Runspace = _runspace;
         ps.AddScript(script).AddArgument(botRoot).AddArgument(Modules);
         ps.Invoke();
-        ThrowIfErrors(ps, "No se pudo iniciar el motor del bot");
+        ThrowIfErrors(ps, L.T("No se pudo iniciar el motor del bot"));
         AppLog.Info("Motor del bot iniciado.");
     }
 
@@ -141,25 +141,25 @@ public sealed class ArkanoBotService
                     }
                     var text = pending.Append(record.MessageData?.ToString() ?? string.Empty).ToString();
                     pending.Clear();
-                    MessageReceived?.Invoke(this, text);
+                    MessageReceived?.Invoke(this, L.Bot(text));
                 };
                 ps.Streams.Progress.DataAdded += (s, e) =>
                 {
                     var record = ((PSDataCollection<ProgressRecord>)s!)[e.Index];
                     if (record.RecordType != ProgressRecordType.Completed && !string.IsNullOrWhiteSpace(record.StatusDescription))
                     {
-                        ProgressReceived?.Invoke(this, record.StatusDescription);
+                        ProgressReceived?.Invoke(this, L.Bot(record.StatusDescription));
                     }
                 };
                 using var registration = cancellationToken.Register(() => ps.BeginStop(null, null));
                 var output = ps.Invoke();
                 if (pending.Length > 0)
                 {
-                    MessageReceived?.Invoke(this, pending.ToString());
+                    MessageReceived?.Invoke(this, L.Bot(pending.ToString()));
                 }
                 if (output.Count == 0)
                 {
-                    ThrowIfErrors(ps, $"Error al ejecutar {name}");
+                    ThrowIfErrors(ps, L.F("Error al ejecutar {0}", name));
                 }
                 return (IReadOnlyList<PSObject>)output.Where(o => o is not null).ToList();
             }, cancellationToken).ConfigureAwait(false);
@@ -178,13 +178,13 @@ public sealed class ArkanoBotService
             var output = await InvokeAsync(command, parameters, cancellationToken).ConfigureAwait(false);
             var last = output.LastOrDefault(o => o?.Properties["Success"] is not null);
             return last is null
-                ? BotResult.Fail($"{command} no devolvió ningún resultado.")
+                ? BotResult.Fail(L.F("{0} no devolvió ningún resultado.", command))
                 : BotResult.FromPSObject(last);
         }
         catch (Exception ex)
         {
             AppLog.Error($"Fallo en {command}", ex);
-            return BotResult.Fail(ex.Message);
+            return BotResult.Fail(L.Bot(ex.Message));
         }
     }
 

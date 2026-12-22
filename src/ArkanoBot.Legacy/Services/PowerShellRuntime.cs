@@ -9,9 +9,8 @@ namespace ArkanoBot.Services;
 /// </summary>
 public static class PowerShellRuntime
 {
-    public const string MissingMessage =
-        "ARKANO necesita Windows PowerShell 3.0 o posterior y este equipo no lo tiene. " +
-        "En Windows 7 SP1, instala Windows Management Framework 5.1 (KB3191566) desde el sitio de Microsoft y reinicia.";
+    public static string MissingMessage =>
+        L.T("ARKANO necesita Windows PowerShell 3.0 o posterior y este equipo no lo tiene. En Windows 7 SP1, instala Windows Management Framework 5.1 (KB3191566) desde el sitio de Microsoft y reinicia.");
 
     /// <summary>Versión instalada (p. ej. "5.1.14409.1005"), o null si sólo existe PowerShell 2.0 o ninguno.</summary>
     public static string? InstalledVersion { get; } = Read();

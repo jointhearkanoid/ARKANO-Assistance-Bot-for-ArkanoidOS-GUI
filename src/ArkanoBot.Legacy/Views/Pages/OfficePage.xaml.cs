@@ -52,16 +52,16 @@ public partial class OfficePage : Page, IArkanoPage
         {
             var info = (await ArkanoBotService.Instance.InvokeAsync("Get-ArkanoOfficeInfo")).FirstOrDefault();
             var products = info?.Str("ClickToRunProducts") ?? string.Empty;
-            ProductsText.Text = products.Length > 0 ? $"Productos detectados: {products}" : string.Empty;
+            ProductsText.Text = products.Length > 0 ? L.F("Productos detectados: {0}", products) : string.Empty;
             M365Panel.Visibility = Regex.IsMatch(products, "O365|M365", RegexOptions.IgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
             if (info is null || !info.Bool("Installed"))
             {
-                ShowNotInstalled("No encontré Microsoft Office instalado en este equipo.");
+                ShowNotInstalled(L.T("No encontré Microsoft Office instalado en este equipo."));
                 return;
             }
             if (info.Str("OsppPath").Length == 0)
             {
-                ShowNotInstalled("Office está instalado, pero no encontré OSPP.VBS (la herramienta de licencias de Office).");
+                ShowNotInstalled(L.T("Office está instalado, pero no encontré OSPP.VBS (la herramienta de licencias de Office)."));
                 return;
             }
             Actions.Visibility = Visibility.Visible;
@@ -69,7 +69,7 @@ public partial class OfficePage : Page, IArkanoPage
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude comprobar Office", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude comprobar Office"), ex.Message);
         }
         finally
         {
@@ -107,7 +107,7 @@ public partial class OfficePage : Page, IArkanoPage
     private void Account_Click(object sender, RoutedEventArgs e) => Dialogs.Open("https://account.microsoft.com/services");
 
     private async void Status_Click(object sender, RoutedEventArgs e) =>
-        await Operation.RunAsync("Consultando el estado de las licencias de Office...", "Get-ArkanoOfficeLicenseStatus", showOutput: true);
+        await Operation.RunAsync(L.T("Consultando el estado de las licencias de Office..."), "Get-ArkanoOfficeLicenseStatus", showOutput: true);
 
     private async void RemoveKey_Click(object sender, RoutedEventArgs e)
     {
@@ -115,12 +115,12 @@ public partial class OfficePage : Page, IArkanoPage
         {
             return;
         }
-        if (!await Dialogs.ConfirmAsync("¿Desinstalar esta clave?",
-                $"{license.Name} (...-{license.Last5}). Office quedará sin activar hasta que registres otra clave.", "Desinstalar"))
+        if (!await Dialogs.ConfirmAsync(L.T("¿Desinstalar esta clave?"),
+                L.F("{0} (...-{1}). Office quedará sin activar hasta que registres otra clave.", license.Name, license.Last5), L.T("Desinstalar")))
         {
             return;
         }
-        var result = await Operation.RunAsync($"Desinstalando la clave ...-{license.Last5} (/unpkey)...", "Remove-ArkanoOfficeKey",
+        var result = await Operation.RunAsync(L.F("Desinstalando la clave ...-{0} (/unpkey)...", license.Last5), "Remove-ArkanoOfficeKey",
             new Dictionary<string, object> { ["Last5"] = license.Last5 });
         if (result.Success)
         {
@@ -129,21 +129,21 @@ public partial class OfficePage : Page, IArkanoPage
     }
 
     private async void RemoveKms_Click(object sender, RoutedEventArgs e) =>
-        await Operation.RunAsync("Quitando el servidor KMS configurado (/remhst)...", "Remove-ArkanoOfficeKmsHost");
+        await Operation.RunAsync(L.T("Quitando el servidor KMS configurado (/remhst)..."), "Remove-ArkanoOfficeKmsHost");
 
     private async void Activate_Click(object sender, RoutedEventArgs e)
     {
         var key = KeyBox.Text.Trim().ToUpperInvariant();
         if (!KeyPattern.IsMatch(key))
         {
-            Operation.Show(InfoBarSeverity.Warning, "Clave no válida", "La clave debe tener el formato XXXXX-XXXXX-XXXXX-XXXXX-XXXXX.");
+            Operation.Show(InfoBarSeverity.Warning, L.T("Clave no válida"), L.T("La clave debe tener el formato XXXXX-XXXXX-XXXXX-XXXXX-XXXXX."));
             return;
         }
         var useKms = KmsToggle.IsChecked == true;
         var kmsHost = useKms ? KmsHostBox.Text.Trim() : string.Empty;
         if (useKms && !Regex.IsMatch(kmsHost, @"^[A-Za-z0-9][A-Za-z0-9\.\-]*$"))
         {
-            Operation.Show(InfoBarSeverity.Warning, "Servidor KMS no válido", "Escribe el nombre DNS o la IP del servidor KMS de tu organización, o desactiva el módulo KMS.");
+            Operation.Show(InfoBarSeverity.Warning, L.T("Servidor KMS no válido"), L.T("Escribe el nombre DNS o la IP del servidor KMS de tu organización, o desactiva el módulo KMS."));
             return;
         }
         var port = KmsPortBox.Value is double v && !double.IsNaN(v) ? (int)v : 1688;
@@ -152,15 +152,15 @@ public partial class OfficePage : Page, IArkanoPage
         var summary = new List<string>();
         if (remove.Length > 0)
         {
-            summary.Add("• Desinstalar claves: " + string.Join(", ", remove.Select(r => "...-" + r)));
+            summary.Add(L.T("• Desinstalar claves: ") + string.Join(", ", remove.Select(r => "...-" + r)));
         }
-        summary.Add($"• Registrar la clave {key.Substring(0, 5)}-XXXXX-XXXXX-XXXXX-{key.Substring(24)}");
+        summary.Add(L.F("• Registrar la clave {0}-XXXXX-XXXXX-XXXXX-{1}", key.Substring(0, 5), key.Substring(24)));
         if (kmsHost.Length > 0)
         {
-            summary.Add($"• Servidor KMS: {kmsHost}:{port}");
+            summary.Add(L.F("• Servidor KMS: {0}:{1}", kmsHost, port));
         }
-        summary.Add("• Activar Office (/act)");
-        if (!await Dialogs.ConfirmAsync("Resumen de la activación", string.Join("\n", summary), "Activar", primaryIsDefault: true))
+        summary.Add(L.T("• Activar Office (/act)"));
+        if (!await Dialogs.ConfirmAsync(L.T("Resumen de la activación"), string.Join("\n", summary), L.T("Activar"), primaryIsDefault: true))
         {
             return;
         }
@@ -171,7 +171,7 @@ public partial class OfficePage : Page, IArkanoPage
             parameters["KmsHost"] = kmsHost;
             parameters["KmsPort"] = port;
         }
-        var result = await Operation.RunAsync("Activando Office...", "Invoke-ArkanoOfficeActivation", parameters, showOutput: true);
+        var result = await Operation.RunAsync(L.T("Activando Office..."), "Invoke-ArkanoOfficeActivation", parameters, showOutput: true);
         KeyBox.Text = string.Empty;
         if (result.Success || remove.Length > 0)
         {

@@ -24,6 +24,7 @@ public static class RecentService
     public static void Add(string title, string glyph, string tag, string target = "")
     {
         var list = AppSettings.Current.Recent;
+        title = L.Source(title);   // Se guarda en español para poder mostrarlo en cualquier idioma
         list.RemoveAll(r => r.Title == title);
         list.Insert(0, new RecentEntry { Title = title, Glyph = glyph, Tag = tag, Target = target, When = DateTime.Now });
         if (list.Count > MaxItems)
@@ -45,10 +46,10 @@ public static class RecentService
     public static string Describe(DateTime when)
     {
         var span = DateTime.Now - when;
-        if (span.TotalMinutes < 1) return "Hace un momento";
-        if (span.TotalMinutes < 60) return $"Hace {(int)span.TotalMinutes} min";
-        if (when.Date == DateTime.Today) return $"Hoy, {when:HH:mm}";
-        if (when.Date == DateTime.Today.AddDays(-1)) return $"Ayer, {when:HH:mm}";
-        return when.ToString("d 'de' MMMM, HH:mm");
+        if (span.TotalMinutes < 1) return L.T("Hace un momento");
+        if (span.TotalMinutes < 60) return L.F("Hace {0} min", (int)span.TotalMinutes);
+        if (when.Date == DateTime.Today) return L.F("Hoy, {0:HH:mm}", when);
+        if (when.Date == DateTime.Today.AddDays(-1)) return L.F("Ayer, {0:HH:mm}", when);
+        return when.ToString(L.T("d 'de' MMMM, HH:mm"));
     }
 }

@@ -40,6 +40,9 @@ public sealed partial class OptimizationPage : Page
     /// <summary>Catálogo cargado (lo reutilizan las páginas de grupo y la búsqueda de recientes).</summary>
     public static IReadOnlyList<TweakCategory> Categories { get; private set; } = [];
 
+    /// <summary>Olvida el catálogo para volver a cargarlo (al cambiar de idioma).</summary>
+    public static void ResetCatalog() => Categories = [];
+
     public static async Task<IReadOnlyList<TweakCategory>> LoadCatalogAsync()
     {
         if (Categories.Count > 0)
@@ -51,16 +54,16 @@ public sealed partial class OptimizationPage : Page
         var categories = output.Where(o => o.Str("Kind") == "Category").Select(o => new TweakCategory
         {
             Id = o.Str("Id"),
-            Name = o.Str("Name"),
+            Name = L.Bot(o.Str("Name")),
             Glyph = char.ConvertFromUtf32(Convert.ToInt32(o.Str("Glyph"), 16)),
-            Description = o.Str("Description"),
+            Description = L.Bot(o.Str("Description")),
         }).ToList();
         foreach (var t in tweaks)
         {
             var category = categories.FirstOrDefault(c => c.Id == t.Category);
             if (category is null)
             {
-                category = new TweakCategory { Id = "other", Name = "Otros", Glyph = "\uE712", Description = "Otros ajustes." };
+                category = new TweakCategory { Id = "other", Name = L.T("Otros"), Glyph = "\uE712", Description = L.T("Otros ajustes.") };
                 categories.Add(category);
             }
             category.Tweaks.Add(t);

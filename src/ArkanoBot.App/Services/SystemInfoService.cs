@@ -71,7 +71,7 @@ public static class SystemInfoService
         var output = await ArkanoBotService.Instance
             .InvokeAsync("Invoke-Expression", new Dictionary<string, object> { ["Command"] = CollectScript })
             .ConfigureAwait(false);
-        var obj = output.LastOrDefault() ?? throw new ArkanoBotException("No se pudieron obtener los datos del equipo.");
+        var obj = output.LastOrDefault() ?? throw new ArkanoBotException(L.T("No se pudieron obtener los datos del equipo."));
 
         string S(string name) => obj.Properties[name]?.Value?.ToString() ?? string.Empty;
         double D(string name) { try { return Convert.ToDouble(obj.Properties[name]?.Value ?? 0); } catch { return 0; } }

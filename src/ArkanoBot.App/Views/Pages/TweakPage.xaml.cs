@@ -75,20 +75,20 @@ public sealed partial class TweakPage : Page
         {
             case "alto":
                 RiskBar.Severity = InfoBarSeverity.Error;
-                RiskBar.Title = "Riesgo alto";
-                RiskBar.Message = "Reduce la seguridad del sistema. Se creará una copia de seguridad para poder revertirlo y se te pedirá una confirmación adicional.";
+                RiskBar.Title = L.T("Riesgo alto");
+                RiskBar.Message = L.T("Reduce la seguridad del sistema. Se creará una copia de seguridad para poder revertirlo y se te pedirá una confirmación adicional.");
                 RiskBar.IsOpen = true;
                 break;
             case "medio":
                 RiskBar.Severity = InfoBarSeverity.Warning;
-                RiskBar.Title = "Riesgo medio";
-                RiskBar.Message = "Se creará una copia de seguridad para poder revertirlo desde \"Revertir ajustes aplicados\".";
+                RiskBar.Title = L.T("Riesgo medio");
+                RiskBar.Message = L.T("Se creará una copia de seguridad para poder revertirlo desde \"Revertir ajustes aplicados\".");
                 RiskBar.IsOpen = true;
                 break;
         }
         if (tweak.NotRecommendedForTier)
         {
-            TierBar.Message = $"Este ajuste no se recomienda en ArkanoidOS {tweak.Tier}.";
+            TierBar.Message = L.F("Este ajuste no se recomienda en ArkanoidOS {0}.", tweak.Tier);
             TierBar.IsOpen = true;
         }
 
@@ -125,7 +125,7 @@ public sealed partial class TweakPage : Page
                     SetTamper(o.Bool("Tamper"));
                     break;
                 case "File":
-                    _groups.Add(new TweakFileGroup { File = o.Str("File"), Label = o.Str("Label"), Optional = o.Bool("Optional") });
+                    _groups.Add(new TweakFileGroup { File = o.Str("File"), Label = L.Bot(o.Str("Label")), Optional = o.Bool("Optional") });
                     break;
                 case "Entry":
                     var entry = TweakEntry.FromPSObject(o);
@@ -142,7 +142,7 @@ public sealed partial class TweakPage : Page
 
     private TweakFileGroup AddGroup(System.Management.Automation.PSObject o)
     {
-        var group = new TweakFileGroup { File = o.Str("File"), Label = o.Str("FileLabel"), Optional = o.Bool("Optional") };
+        var group = new TweakFileGroup { File = o.Str("File"), Label = L.Bot(o.Str("FileLabel")), Optional = o.Bool("Optional") };
         _groups.Add(group);
         return group;
     }
@@ -206,20 +206,20 @@ public sealed partial class TweakPage : Page
         }
     }
 
-    private static string Entries(int n) => n == 1 ? "1 entrada" : $"{n} entradas";
+    private static string Entries(int n) => n == 1 ? L.T("1 entrada") : L.F("{0} entradas", n);
 
     private void UpdateSummary()
     {
         if (IsCustom)
         {
             var selected = _entries.Count(x => x.IsSelected);
-            SummaryText.Text = $"Seleccionadas: {selected} de {_entries.Count}.";
+            SummaryText.Text = L.F("Seleccionadas: {0} de {1}.", selected, _entries.Count);
             return;
         }
         var count = _entries.Count(x => !x.Optional);
         var files = string.Join(", ", _groups.Where(g => !g.Optional).Select(g => g.File));
-        SummaryText.Text = (count == 1 ? $"Se aplicará 1 entrada de {files}." : $"Se aplicarán {Entries(count)} de {files}.")
-            + (_groups.Any(g => g.Optional) ? " Los extras opcionales de ARKANO sólo se aplican si los activas en \"Personalizar\"." : string.Empty);
+        SummaryText.Text = (count == 1 ? L.F("Se aplicará 1 entrada de {0}.", files) : L.F("Se aplicarán {0} de {1}.", Entries(count), files))
+            + (_groups.Any(g => g.Optional) ? L.T(" Los extras opcionales de ARKANO sólo se aplican si los activas en \"Personalizar\".") : string.Empty);
     }
 
     private void SelectAll_Click(object sender, RoutedEventArgs e) => _entries.ForEach(x => x.IsSelected = true);
@@ -254,35 +254,35 @@ public sealed partial class TweakPage : Page
         var selected = _entries.Where(x => x.IsSelected).Select(x => x.Index).ToArray();
         if (IsCustom && selected.Length == 0)
         {
-            Operation.Show(InfoBarSeverity.Informational, "No seleccionaste ninguna entrada",
-                "Activa al menos una entrada o elige \"Omitir este ajuste\". No hice ningún cambio.");
+            Operation.Show(InfoBarSeverity.Informational, L.T("No seleccionaste ninguna entrada"),
+                L.T("Activa al menos una entrada o elige \"Omitir este ajuste\". No hice ningún cambio."));
             return;
         }
 
         if (_tweak.Risk == "alto")
         {
-            if (!await Dialogs.TypeToConfirmAsync(XamlRoot, "Ajuste de riesgo alto",
-                    $"\"{_tweak.Name}\" reduce la seguridad del sistema. Podrás revertirlo desde \"Revertir ajustes aplicados\".",
-                    "CONFIRMAR", "Aplicar"))
+            if (!await Dialogs.TypeToConfirmAsync(XamlRoot, L.T("Ajuste de riesgo alto"),
+                    L.F("\"{0}\" reduce la seguridad del sistema. Podrás revertirlo desde \"Revertir ajustes aplicados\".", _tweak.Name),
+                    L.T("CONFIRMAR"), L.T("Aplicar")))
             {
                 return;
             }
         }
-        else if (!await Dialogs.ConfirmAsync(XamlRoot, $"¿Aplicar \"{_tweak.Name}\"?",
-                     IsCustom ? (selected.Length == 1 ? "Se aplicará la entrada seleccionada." : $"Se aplicarán las {selected.Length} entradas seleccionadas.") : "Se aplicará el archivo .reg completo.",
-                     "Aplicar", primaryIsDefault: true))
+        else if (!await Dialogs.ConfirmAsync(XamlRoot, L.F("¿Aplicar \"{0}\"?", _tweak.Name),
+                     IsCustom ? (selected.Length == 1 ? L.T("Se aplicará la entrada seleccionada.") : L.F("Se aplicarán las {0} entradas seleccionadas.", selected.Length)) : L.T("Se aplicará el archivo .reg completo."),
+                     L.T("Aplicar"), primaryIsDefault: true))
         {
             return;
         }
 
         if (RestorePointCheck.IsChecked == true)
         {
-            var name = $"ARKANO: antes de {_tweak.Name}";
-            var rp = await Operation.RunAsync("Creando un punto de restauración (puede tardar uno o dos minutos)...",
+            var name = L.F("ARKANO: antes de {0}", _tweak.Name);
+            var rp = await Operation.RunAsync(L.T("Creando un punto de restauración (puede tardar uno o dos minutos)..."),
                 "New-ArkanoRestorePoint", new Dictionary<string, object> { ["Description"] = name.Length > 200 ? name[..200] : name });
-            if (!rp.Success && !await Dialogs.ConfirmAsync(XamlRoot, "No se creó el punto de restauración",
-                    $"{rp.Message}\n\n¿Aplicar el ajuste de todos modos? (La copia de seguridad del Registro se crea igualmente.)",
-                    "Aplicar de todos modos"))
+            if (!rp.Success && !await Dialogs.ConfirmAsync(XamlRoot, L.T("No se creó el punto de restauración"),
+                    L.F("{0}\n\n¿Aplicar el ajuste de todos modos? (La copia de seguridad del Registro se crea igualmente.)", rp.Message),
+                    L.T("Aplicar de todos modos")))
             {
                 return;
             }
@@ -293,21 +293,21 @@ public sealed partial class TweakPage : Page
         {
             parameters["SelectedIndex"] = selected;
         }
-        var result = await Operation.RunAsync($"Aplicando \"{_tweak.Name}\"...", "Invoke-ArkanoTweak", parameters);
+        var result = await Operation.RunAsync(L.F("Aplicando \"{0}\"...", _tweak.Name), "Invoke-ArkanoTweak", parameters);
         if (!result.Success)
         {
             return;
         }
-        RecentService.Add($"Aplicado: {_tweak.Name}", "\uEC4A", "Optimization", $"tweak:{_tweak.Id}");
+        RecentService.Add(L.F("Aplicado: {0}", _tweak.Name), "\uEC4A", "Optimization", $"tweak:{_tweak.Id}");
 
         switch (_followUp)
         {
-            case "startupManager" when await Dialogs.ConfirmAsync(XamlRoot, "Programas de inicio",
-                "¿Quieres elegir ahora qué programas no deben iniciar con Windows?", "Elegir ahora", "Más tarde", true):
+            case "startupManager" when await Dialogs.ConfirmAsync(XamlRoot, L.T("Programas de inicio"),
+                L.T("¿Quieres elegir ahora qué programas no deben iniciar con Windows?"), L.T("Elegir ahora"), L.T("Más tarde"), true):
                 ShellPage.Current?.Navigate(typeof(StartupAppsPage));
                 break;
-            case "bloatRemoval" when await Dialogs.ConfirmAsync(XamlRoot, "Apps preinstaladas",
-                "¿Quieres revisar y desinstalar las apps preinstaladas no deseadas?", "Revisar ahora", "Más tarde"):
+            case "bloatRemoval" when await Dialogs.ConfirmAsync(XamlRoot, L.T("Apps preinstaladas"),
+                L.T("¿Quieres revisar y desinstalar las apps preinstaladas no deseadas?"), L.T("Revisar ahora"), L.T("Más tarde")):
                 ShellPage.Current?.Navigate(typeof(BloatAppsPage));
                 break;
         }

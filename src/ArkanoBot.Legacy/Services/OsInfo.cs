@@ -26,11 +26,11 @@ public static class OsInfo
 
     public static string ServicePack { get; } = Environment.OSVersion.ServicePack;
 
-    public static string Architecture => Environment.Is64BitOperatingSystem ? "64 bits" : "32 bits";
+    public static string Architecture => Environment.Is64BitOperatingSystem ? L.T("64 bits") : L.T("32 bits");
 
     public static string Summary => string.Join(" · ", new[]
     {
-        ProductName, ServicePack, $"compilación {Build}", Architecture,
+        ProductName, ServicePack, L.F("compilación {0}", Build), Architecture,
     }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     /// <summary>.NET Framework instalado, según la clave Release (528040 o más = 4.8).</summary>
@@ -46,7 +46,7 @@ public static class OsInfo
                 >= 461808 => "4.7.2",
                 >= 461308 => "4.7.1",
                 >= 460798 => "4.7",
-                _ => "anterior a 4.7",
+                _ => L.T("anterior a 4.7"),
             };
             return $".NET Framework {name} (release {release}) · CLR {Environment.Version}";
         }

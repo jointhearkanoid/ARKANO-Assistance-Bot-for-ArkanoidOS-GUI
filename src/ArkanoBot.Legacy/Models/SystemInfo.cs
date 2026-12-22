@@ -20,8 +20,8 @@ public sealed class SystemInfo
 
     public string OsLine => $"{ProductName} {DisplayVersion}".Trim();
     public string BuildLine => Ubr > 0 ? $"Build {Build}.{Ubr} · {Architecture}" : $"Build {Build} · {Architecture}";
-    public string EditionLine => IsArkanoidOS ? $"ArkanoidOS {ArkanoidTier}".Trim() : "Windows (sin ArkanoidOS)";
-    public string CpuLine => Cores > 0 ? $"{Processor} · {Cores} núcleos / {Threads} hilos" : Processor;
+    public string EditionLine => IsArkanoidOS ? $"ArkanoidOS {ArkanoidTier}".Trim() : L.T("Windows (sin ArkanoidOS)");
+    public string CpuLine => Cores > 0 ? L.F("{0} · {1} núcleos / {2} hilos", Processor, Cores, Threads) : Processor;
     public string RamLine => $"{RamGB:0.#} GB";
-    public string DiskLine => DiskSizeGB > 0 ? $"{SystemDrive} · {DiskFreeGB:0.#} GB libres de {DiskSizeGB:0.#} GB" : SystemDrive;
+    public string DiskLine => DiskSizeGB > 0 ? L.F("{0} · {1:0.#} GB libres de {2:0.#} GB", SystemDrive, DiskFreeGB, DiskSizeGB) : SystemDrive;
 }

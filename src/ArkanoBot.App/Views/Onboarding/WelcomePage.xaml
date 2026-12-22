@@ -4,6 +4,7 @@
     x:Class="ArkanoBot.Views.Onboarding.WelcomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ArkanoBot.Localization"
     Background="Transparent">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -12,17 +13,17 @@
                 <EntranceThemeTransition FromVerticalOffset="40" IsStaggeringEnabled="True" />
             </StackPanel.ChildrenTransitions>
 
-            <Image Source="ms-appx:///Assets/ArkanoLogo.png" MaxWidth="460" Margin="0,0,0,40" />
+            <Image Source="{ThemeResource ArkanoLogoImage}" MaxWidth="460" Margin="0,0,0,40" />
 
             <TextBlock Style="{StaticResource OnboardingTitleStyle}">
-                <Run Text="¡Welcome! I'm" />
+                <Run Text="{loc:T Text='¡Te doy la bienvenida! Soy'}" />
                 <Run Text="ARKANO." Foreground="{StaticResource ArkanoVioletBrush}" />
             </TextBlock>
 
             <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="Nice to meet you! I'm ARKANO, the assistant bot for the Windows-based modded operating system ArkanoidOS. First in form of code... ¡now in a GUI! All the tasks I guide you in the code version of me, now with a more interactivity and look!" />
+                       Text="{loc:T Text='¡Encantado de conocerte! Soy ARKANO, el bot de asistencia para ArkanoidOS, el sistema operativo modificado basado en Windows. Primero fui sólo código... ¡y ahora tengo interfaz gráfica! Todas las tareas en las que te guiaba en mi versión de código, ahora con más interactividad y mejor aspecto.'}" />
 
-            <Button Content="Start" Style="{StaticResource AccentButtonStyle}"
+            <Button Content="{loc:T Text='Empezar'}" Style="{StaticResource AccentButtonStyle}"
                     MinWidth="120" HorizontalAlignment="Center" Margin="0,16,0,0"
                     Click="Start_Click" />
         </StackPanel>

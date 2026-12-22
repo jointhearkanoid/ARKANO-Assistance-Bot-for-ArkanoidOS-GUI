@@ -19,8 +19,8 @@ public sealed class TweakItem
     public bool NotRecommendedForTier { get; init; }
     public string Tier { get; init; } = string.Empty;
 
-    public string Summary => Compatible ? Description : $"No disponible en esta versión de Windows. {IncompatibleReason}".Trim();
-    public string RiskText => Risk switch { "alto" => "Riesgo alto", "medio" => "Riesgo medio", _ => "Riesgo bajo" };
+    public string Summary => Compatible ? Description : L.F("No disponible en esta versión de Windows. {0}", IncompatibleReason).Trim();
+    public string RiskText => Risk switch { "alto" => L.T("Riesgo alto"), "medio" => L.T("Riesgo medio"), _ => L.T("Riesgo bajo") };
     public string RiskGlyph => Risk switch { "alto" => "\uE7BA", "medio" => "\uE946", _ => "\uE73E" };
     public Brush RiskBrush => RiskBrushFor(Risk);
     public double CardOpacity => Compatible ? 1 : 0.6;
@@ -35,12 +35,12 @@ public sealed class TweakItem
     public static TweakItem FromPSObject(PSObject o) => new()
     {
         Id = o.Str("Id"),
-        Name = o.Str("Name"),
+        Name = L.Bot(o.Str("Name")),
         Risk = o.Str("Risk"),
         Category = o.Str("Category"),
-        Description = o.Str("Description"),
+        Description = L.Bot(o.Str("Description")),
         Compatible = o.Bool("Compatible"),
-        IncompatibleReason = o.Str("Reason"),
+        IncompatibleReason = L.Bot(o.Str("Reason")),
         NotRecommendedForTier = o.Bool("WarnTier"),
         Tier = o.Str("Tier"),
     };
@@ -54,7 +54,7 @@ public sealed class TweakCategory
     public string Glyph { get; init; } = "\uE712";
     public string Description { get; init; } = string.Empty;
     public List<TweakItem> Tweaks { get; } = [];
-    public string CountText => Tweaks.Count == 1 ? "1 ajuste" : $"{Tweaks.Count} ajustes";
+    public string CountText => Tweaks.Count == 1 ? L.T("1 ajuste") : L.F("{0} ajustes", Tweaks.Count);
 }
 
 /// <summary>Entrada de un archivo .reg (una clave o un valor), seleccionable en el modo personalizado.</summary>
@@ -84,11 +84,11 @@ public sealed partial class TweakEntry : ObservableObject
         var key = ShortKey(o.Str("Key"));
         var name = o.Str("Name");
         var data = o.Str("Data");
-        var display = action == "DeleteKey" ? $"Borrar la clave {key}" : $@"{key}\{(name.Length == 0 ? "(Predeterminado)" : name)}";
+        var display = action == "DeleteKey" ? L.F("Borrar la clave {0}", key) : $@"{key}\{(name.Length == 0 ? L.T("(Predeterminado)") : name)}";
         var value = action switch
         {
             "SetValue" => $"= {(data.Length > 120 ? data[..117] + "..." : data)}",
-            "DeleteValue" => "Se elimina el valor",
+            "DeleteValue" => L.T("Se elimina el valor"),
             _ => string.Empty,
         };
         return new TweakEntry
@@ -97,7 +97,7 @@ public sealed partial class TweakEntry : ObservableObject
             Display = display,
             ValueText = value,
             Flagged = o.Bool("Flagged"),
-            Reason = o.Str("Reason"),
+            Reason = L.Bot(o.Str("Reason")),
             DefaultSelected = o.Bool("DefaultSelected"),
             Optional = o.Bool("Optional"),
             IsSelected = o.Bool("DefaultSelected"),
@@ -119,10 +119,10 @@ public sealed class TweakFileGroup
     public bool Optional { get; init; }
     public ObservableCollection<TweakEntry> Entries { get; } = [];
 
-    public string Header => Optional ? $"{Label} (opcional)" : Label;
+    public string Header => Optional ? L.F("{0} (opcional)", Label) : Label;
     public string Caption => Optional
-        ? $"Extra opcional de ARKANO ({File}). No se incluye en \"Aplicar todo\"."
-        : (Label == File ? string.Empty : $"{File} · ") + (Entries.Count == 1 ? "1 entrada" : $"{Entries.Count} entradas");
+        ? L.F("Extra opcional de ARKANO ({0}). No se incluye en \"Aplicar todo\".", File)
+        : (Label == File ? string.Empty : $"{File} · ") + (Entries.Count == 1 ? L.T("1 entrada") : L.F("{0} entradas", Entries.Count));
 }
 
 /// <summary>Copia de seguridad del Registro creada al aplicar un ajuste.</summary>
@@ -131,7 +131,7 @@ public sealed class BackupItem
     public required string Path { get; init; }
     public required string Description { get; init; }
     public DateTime? Date { get; init; }
-    public string DateText => Date?.ToString("dddd d 'de' MMMM 'de' yyyy, HH:mm") ?? string.Empty;
+    public string DateText => Date?.ToString(L.T("dddd d 'de' MMMM 'de' yyyy, HH:mm")) ?? string.Empty;
 }
 
 /// <summary>Programa que se inicia con Windows.</summary>
