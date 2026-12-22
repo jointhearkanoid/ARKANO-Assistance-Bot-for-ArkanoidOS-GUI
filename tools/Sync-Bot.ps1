@@ -21,6 +21,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $BotPath 'ARKANO.ps1'))) { throw "No
 if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
 New-Item -ItemType Directory -Path $target | Out-Null
 Copy-Item -LiteralPath (Join-Path $BotPath 'ARKANO.ps1') -Destination $target
+# ARKANO.cmd: lanzador de la versión Code-Only (la instala tools\Build-Installer.ps1).
+Copy-Item -LiteralPath (Join-Path $BotPath 'ARKANO.cmd') -Destination $target
 Copy-Item -LiteralPath (Join-Path $BotPath 'src') -Destination $target -Recurse
 foreach ($f in 'LICENSE', 'CHANGELOG.md') {
     $p = Join-Path $BotPath $f

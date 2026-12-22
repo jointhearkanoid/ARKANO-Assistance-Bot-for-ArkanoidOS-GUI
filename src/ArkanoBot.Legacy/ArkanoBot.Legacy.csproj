@@ -49,6 +49,9 @@
   <ItemGroup>
     <!-- El motor del bot y los recursos se comparten con la app WinUI: no se duplican en el repositorio. -->
     <Content Include="..\ArkanoBot.App\Bot\**\*.*" Link="Bot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\ArkanoBot.App\Localization\L.cs" Link="Localization\L.cs" />
+    <EmbeddedResource Include="..\ArkanoBot.App\Localization\en.json" LogicalName="ArkanoBot.Localization.en.json" />
+    <Using Include="ArkanoBot.Localization" />
     <Resource Include="..\ArkanoBot.App\Assets\AppIcon.png" Link="Assets\AppIcon.png" />
     <Resource Include="..\ArkanoBot.App\Assets\ArkanoLogo.png" Link="Assets\ArkanoLogo.png" />
     <Resource Include="..\ArkanoBot.App\Assets\ArkanoBot.ico" Link="Assets\ArkanoBot.ico" />
@@ -59,6 +62,8 @@
   <ItemGroup>
     <!-- Icono de los programas instalados sin logotipo propio (System.Drawing.Icon.ExtractAssociatedIcon). -->
     <Reference Include="System.Drawing" />
+    <!-- Catálogo de traducciones (DataContractJsonSerializer). -->
+    <Reference Include="System.Runtime.Serialization" />
   </ItemGroup>
 
   <!-- Cambiar entre app.manifest (requireAdministrator) y app.dev.manifest (asInvoker) no hace que el

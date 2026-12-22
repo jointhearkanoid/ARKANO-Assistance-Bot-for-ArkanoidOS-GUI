@@ -79,7 +79,7 @@ public sealed class ArkanoBotService
         var botRoot = AppInfo.BotFolder;
         if (!File.Exists(Path.Combine(botRoot, "ARKANO.ps1")))
         {
-            throw new ArkanoBotException($"No se encontró el motor del bot en '{botRoot}'. Reinstala ARKANO.");
+            throw new ArkanoBotException(L.F("No se encontró el motor del bot en '{0}'. Reinstala ARKANO.", botRoot));
         }
 
         // Igual que "Set-ExecutionPolicy -Scope Process Bypass": afecta sólo a este proceso. Se hace con la
@@ -87,8 +87,8 @@ public sealed class ArkanoBotService
         Environment.SetEnvironmentVariable("PSExecutionPolicyPreference", "Bypass");
 
         var host = new ArkanoHost(
-            text => MessageReceived?.Invoke(this, text),
-            text => ProgressReceived?.Invoke(this, text));
+            text => MessageReceived?.Invoke(this, L.Bot(text)),
+            text => ProgressReceived?.Invoke(this, L.Bot(text)));
         var runspace = RunspaceFactory.CreateRunspace(host, InitialSessionState.CreateDefault());
         // STA y un solo hilo: el bot usa objetos COM (accesos directos, Shell.Application...).
         runspace.ApartmentState = ApartmentState.STA;
@@ -113,7 +113,7 @@ public sealed class ArkanoBotService
         ps.AddScript(script).AddArgument(botRoot).AddArgument(Modules);
         var output = ps.Invoke();
         host.Flush();
-        ThrowIfErrors(ps, "No se pudo iniciar el motor del bot");
+        ThrowIfErrors(ps, L.T("No se pudo iniciar el motor del bot"));
         EngineVersion = output.LastOrDefault()?.ToString() ?? string.Empty;
         AppLog.Info($"Motor del bot iniciado (Windows PowerShell {EngineVersion}).");
     }
@@ -166,7 +166,7 @@ public sealed class ArkanoBotService
                 }
                 if (output.Count == 0)
                 {
-                    ThrowIfErrors(ps, $"Error al ejecutar {name}");
+                    ThrowIfErrors(ps, L.F("Error al ejecutar {0}", name));
                 }
                 return (IReadOnlyList<PSObject>)output.Where(o => o is not null).ToList();
             }, cancellationToken).ConfigureAwait(false);
@@ -185,13 +185,13 @@ public sealed class ArkanoBotService
             var output = await InvokeAsync(command, parameters, cancellationToken).ConfigureAwait(false);
             var last = output.LastOrDefault(o => o?.Properties["Success"] is not null);
             return last is null
-                ? BotResult.Fail($"{command} no devolvió ningún resultado.")
+                ? BotResult.Fail(L.F("{0} no devolvió ningún resultado.", command))
                 : BotResult.FromPSObject(last);
         }
         catch (Exception ex)
         {
             AppLog.Error($"Fallo en {command}", ex);
-            return BotResult.Fail(ex.Message);
+            return BotResult.Fail(L.Bot(ex.Message));
         }
     }
 

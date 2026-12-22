@@ -68,12 +68,12 @@ public sealed partial class SoftwarePage : Page
                 _items.Add(new SoftwareItem
                 {
                     Id = o.Str("Id"),
-                    Name = o.Str("Name"),
+                    Name = L.Bot(o.Str("Name")),
                     Category = o.Str("Category"),
-                    Notes = o.Str("Notes"),
+                    Notes = L.Bot(o.Str("Notes")),
                     Installed = o.Bool("Installed"),
                     Compatible = o.Bool("Compatible"),
-                    IncompatibleReason = o.Str("Reason"),
+                    IncompatibleReason = L.Bot(o.Str("Reason")),
                     RecommendedForPlus = o.Bool("Recommended"),
                     IconPath = o.Str("IconPath"),
                 });
@@ -81,7 +81,7 @@ public sealed partial class SoftwarePage : Page
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude cargar el catálogo de programas", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude cargar el catálogo de programas"), ex.Message);
         }
         finally
         {
@@ -133,9 +133,9 @@ public sealed partial class SoftwarePage : Page
             return;
         }
 
-        if (item.RecommendedForPlus && !await Dialogs.ConfirmAsync(XamlRoot, $"¿Instalar {item.Name}?",
-                "Esta opción está recomendada sólo para ArkanoidOS + (Plus) y VIP. En otras ediciones puede consumir más recursos de los esperados.",
-                "Instalar de todos modos"))
+        if (item.RecommendedForPlus && !await Dialogs.ConfirmAsync(XamlRoot, L.F("¿Instalar {0}?", item.Name),
+                L.T("Esta opción está recomendada sólo para ArkanoidOS + (Plus) y VIP. En otras ediciones puede consumir más recursos de los esperados."),
+                L.T("Instalar de todos modos")))
         {
             return;
         }
@@ -144,12 +144,12 @@ public sealed partial class SoftwarePage : Page
         item.IsBusy = true;
         try
         {
-            var result = await Operation.RunAsync($"Instalando {item.Name}...", "Install-ArkanoSoftware",
+            var result = await Operation.RunAsync(L.F("Instalando {0}...", item.Name), "Install-ArkanoSoftware",
                 new Dictionary<string, object> { ["Id"] = item.Id });
             if (result.Success)
             {
                 item.Installed = true;
-                RecentService.Add($"Instalar {item.Name}", "\uE896", "Software");
+                RecentService.Add(L.F("Instalar {0}", item.Name), "\uE896", "Software");
             }
             if (result.ManualUrl is { } url)
             {

@@ -4,6 +4,7 @@
     x:Class="ArkanoBot.Views.Onboarding.FeaturesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ArkanoBot.Localization"
     Background="Transparent"
     KeyDown="Page_KeyDown">
 
@@ -20,7 +21,7 @@
 
         <Button x:Name="PreviousButton" Grid.Column="0" VerticalAlignment="Center"
                 Style="{StaticResource SubtleButtonStyle}" Width="40" Height="72"
-                ToolTipService.ToolTip="Anterior" Click="Previous_Click">
+                ToolTipService.ToolTip="{loc:T Text='Anterior'}" Click="Previous_Click">
             <FontIcon Glyph="&#xE76B;" FontSize="14" />
         </Button>
 
@@ -35,7 +36,7 @@
 
         <Button x:Name="NextButton" Grid.Column="2" VerticalAlignment="Center"
                 Style="{StaticResource SubtleButtonStyle}" Width="40" Height="72"
-                ToolTipService.ToolTip="Siguiente" Click="Next_Click">
+                ToolTipService.ToolTip="{loc:T Text='Siguiente'}" Click="Next_Click">
             <FontIcon Glyph="&#xE76C;" FontSize="14" />
         </Button>
 

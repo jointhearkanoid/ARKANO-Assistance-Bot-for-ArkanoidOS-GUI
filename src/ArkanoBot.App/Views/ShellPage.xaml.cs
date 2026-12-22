@@ -33,25 +33,27 @@ public sealed partial class ShellPage : Page
     };
 
     // Índice de búsqueda: texto -> sección
-    private static readonly (string Text, string Tag)[] SearchIndex =
+    private static (string Text, string Tag)[] SearchIndex =>
     [
-        ("Panel de control", "Dashboard"), ("Especificaciones del equipo", "Dashboard"),
-        ("Programas", "Software"), ("Instalar programas", "Software"), ("Google Chrome", "Software"), ("Mozilla Firefox", "Software"),
+        (L.T("Panel de control"), "Dashboard"), (L.T("Especificaciones del equipo"), "Dashboard"),
+        (L.T("Programas"), "Software"), (L.T("Instalar programas"), "Software"), ("Google Chrome", "Software"), ("Mozilla Firefox", "Software"),
         ("VLC Media Player", "Software"), ("7-Zip", "Software"), ("Rainmeter", "Software"), ("PowerToys", "Software"),
-        ("Personalización", "Personalization"), ("Modo oscuro", "Personalization"), ("Modo claro", "Personalization"),
-        ("Color de énfasis", "Personalization"), ("Transparencia", "Personalization"), ("Fuente del sistema", "Personalization"),
-        ("Temas de ArkanoidOS", "Personalization"), ("Sugerencias en Inicio", "Personalization"),
-        ("Skins de Rainmeter", "Personalization"), ("Barra de tareas", "Personalization"),
-        ("Optimización", "Optimization"), ("Telemetría", "Optimization"), ("Windows Defender", "Optimization"),
-        ("Rocket Boost", "Optimization"), ("Game Bar", "Optimization"), ("Conexión a Internet", "Optimization"),
-        ("Revertir ajustes", "Optimization"), ("Programas de inicio", "Optimization"), ("Apps preinstaladas", "Optimization"),
-        ("Caja de herramientas", "Toolbox"), ("SFC", "Toolbox"), ("DISM", "Toolbox"), ("CHKDSK", "Toolbox"), ("DISKPART", "Toolbox"),
-        ("Liberar espacio en disco", "Toolbox"), ("Activar Office", "Toolbox"), ("Archivos temporales", "Toolbox"),
-        ("Controladores", "Toolbox"), ("Dirección IP", "Toolbox"), ("Caché del DNS", "Toolbox"), ("Ping", "Toolbox"),
-        ("Formatear unidades", "Toolbox"), ("Procesos", "Toolbox"), ("Benchmark (WinSAT)", "Toolbox"),
-        ("Protección del sistema", "Protection"), ("Punto de restauración", "Protection"), ("Restaurar sistema", "Protection"),
-        ("Configuración", "Settings"), ("Tema de la aplicación", "Settings"),
+        (L.T("Personalización"), "Personalization"), (L.T("Modo oscuro"), "Personalization"), (L.T("Modo claro"), "Personalization"),
+        (L.T("Color de énfasis"), "Personalization"), (L.T("Transparencia"), "Personalization"), (L.T("Fuente del sistema"), "Personalization"),
+        (L.T("Temas de ArkanoidOS"), "Personalization"), (L.T("Sugerencias en Inicio"), "Personalization"),
+        (L.T("Skins de Rainmeter"), "Personalization"), (L.T("Barra de tareas"), "Personalization"),
+        (L.T("Optimización"), "Optimization"), (L.T("Telemetría"), "Optimization"), ("Windows Defender", "Optimization"),
+        ("Rocket Boost", "Optimization"), ("Game Bar", "Optimization"), (L.T("Conexión a Internet"), "Optimization"),
+        (L.T("Revertir ajustes"), "Optimization"), (L.T("Programas de inicio"), "Optimization"), (L.T("Apps preinstaladas"), "Optimization"),
+        (L.T("Caja de herramientas"), "Toolbox"), ("SFC", "Toolbox"), ("DISM", "Toolbox"), ("CHKDSK", "Toolbox"), ("DISKPART", "Toolbox"),
+        (L.T("Liberar espacio en disco"), "Toolbox"), (L.T("Activar Office"), "Toolbox"), (L.T("Archivos temporales"), "Toolbox"),
+        (L.T("Controladores"), "Toolbox"), (L.T("Dirección IP"), "Toolbox"), (L.T("Caché del DNS"), "Toolbox"), ("Ping", "Toolbox"),
+        (L.T("Formatear unidades"), "Toolbox"), (L.T("Procesos"), "Toolbox"), ("Benchmark (WinSAT)", "Toolbox"),
+        (L.T("Protección del sistema"), "Protection"), (L.T("Punto de restauración"), "Protection"), (L.T("Restaurar sistema"), "Protection"),
+        (L.T("Configuración"), "Settings"), (L.T("Tema de la aplicación"), "Settings"), (L.T("Idioma"), "Settings"),
     ];
+
+    private bool _startInSettings;
 
     public ShellPage()
     {
@@ -61,9 +63,16 @@ public sealed partial class ShellPage : Page
         {
             if (ContentFrame.Content is null)
             {
-                NavView.SelectedItem = NavView.MenuItems[0];
+                NavView.SelectedItem = _startInSettings ? NavView.SettingsItem : NavView.MenuItems[0];
             }
         };
+    }
+
+    // Al cambiar de idioma, el shell se crea de nuevo y se vuelve a Configuración.
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        _startInSettings = e.Parameter as string == "Settings";
     }
 
     /// <summary>Shell activo (para que las páginas abran subpáginas).</summary>
@@ -138,22 +147,22 @@ public sealed partial class ShellPage : Page
     }
 
     // --- Usado recientemente --------------------------------------------------------------
-    private static readonly Dictionary<string, (string Title, string Glyph)> SectionInfo = new()
+    private static Dictionary<string, (string Title, string Glyph)> SectionInfo => new()
     {
-        ["Software"] = ("Programas", "\uE896"),
-        ["Personalization"] = ("Personalización", "\uE771"),
-        ["Optimization"] = ("Optimización", "\uEC4A"),
-        ["Toolbox"] = ("Caja de herramientas", "\uE90F"),
-        ["Protection"] = ("Protección del sistema", "\uEA18"),
+        ["Software"] = (L.T("Programas"), "\uE896"),
+        ["Personalization"] = (L.T("Personalización"), "\uE771"),
+        ["Optimization"] = (L.T("Optimización"), "\uEC4A"),
+        ["Toolbox"] = (L.T("Caja de herramientas"), "\uE90F"),
+        ["Protection"] = (L.T("Protección del sistema"), "\uEA18"),
     };
 
-    private static readonly Dictionary<Type, (string Name, string Title, string Glyph)> SubPageInfo = new()
+    private static Dictionary<Type, (string Name, string Title, string Glyph)> SubPageInfo => new()
     {
-        [typeof(BackupsPage)] = ("Backups", "Revertir ajustes aplicados", "\uE7A7"),
-        [typeof(StartupAppsPage)] = ("Startup", "Programas de inicio", "\uE7E8"),
-        [typeof(BloatAppsPage)] = ("Bloat", "Apps preinstaladas no deseadas", "\uE74D"),
-        [typeof(ProcessesPage)] = ("Processes", "Procesos activos", "\uE9D9"),
-        [typeof(OfficePage)] = ("Office", "Activar Office", "\uE8A5"),
+        [typeof(BackupsPage)] = ("Backups", L.T("Revertir ajustes aplicados"), "\uE7A7"),
+        [typeof(StartupAppsPage)] = ("Startup", L.T("Programas de inicio"), "\uE7E8"),
+        [typeof(BloatAppsPage)] = ("Bloat", L.T("Apps preinstaladas no deseadas"), "\uE74D"),
+        [typeof(ProcessesPage)] = ("Processes", L.T("Procesos activos"), "\uE9D9"),
+        [typeof(OfficePage)] = ("Office", L.T("Activar Office"), "\uE8A5"),
     };
 
     private static void RecordRecent(Type pageType, object? parameter, string? tag)
@@ -168,7 +177,7 @@ public sealed partial class ShellPage : Page
         }
         else if (parameter is TweakCategory category)
         {
-            RecentService.Add($"Optimización: {category.Name}", category.Glyph, tag, $"category:{category.Id}");
+            RecentService.Add(L.F("Optimización: {0}", category.Name), category.Glyph, tag, $"category:{category.Id}");
         }
         else if (SubPageInfo.TryGetValue(pageType, out var sub))
         {

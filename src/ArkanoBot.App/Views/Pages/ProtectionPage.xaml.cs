@@ -35,9 +35,9 @@ public sealed partial class ProtectionPage : Page
         Operation.RecentTag = "Protection";
         Operation.RecentCommands = new Dictionary<string, (string, string)>
         {
-            ["Enable-ArkanoSystemProtection"] = ("Activar la Protección del sistema", "\uE8D7"),
-            ["New-ArkanoRestorePoint"] = ("Crear un punto de restauración", "\uE7A7"),
-            ["Start-ArkanoSystemRestoreUI"] = ("Restaurar sistema", "\uE777"),
+            ["Enable-ArkanoSystemProtection"] = (L.T("Activar la Protección del sistema"), "\uE8D7"),
+            ["New-ArkanoRestorePoint"] = (L.T("Crear un punto de restauración"), "\uE7A7"),
+            ["Start-ArkanoSystemRestoreUI"] = (L.T("Restaurar sistema"), "\uE777"),
         };
     }
 
@@ -47,7 +47,7 @@ public sealed partial class ProtectionPage : Page
         if (!_loaded)
         {
             _loaded = true;
-            NameBox.Text = $"ARKANO: punto manual del {DateTime.Now:d}";
+            NameBox.Text = L.F("ARKANO: punto manual del {0:d}", DateTime.Now);
             await LoadAsync();
         }
     }
@@ -67,17 +67,17 @@ public sealed partial class ProtectionPage : Page
             var drive = status?.Str("Drive") ?? "C:";
             _enabled = status?.Bool("Enabled") == true;
             var policy = status?.Bool("Policy") == true;
-            StatusTitle.Text = _enabled ? $"La Protección del sistema está activada en {drive}" : $"La Protección del sistema está desactivada en {drive}";
+            StatusTitle.Text = _enabled ? L.F("La Protección del sistema está activada en {0}", drive) : L.F("La Protección del sistema está desactivada en {0}", drive);
             StatusDetail.Text = policy
-                ? "Una directiva de grupo (DisableSR) la tiene deshabilitada: quita esa directiva primero."
-                : $"Puntos de restauración: {points.Count}" + (points.FirstOrDefault() is { } last ? $" · Último: \"{last.Description}\"" : string.Empty);
+                ? L.T("Una directiva de grupo (DisableSR) la tiene deshabilitada: quita esa directiva primero.")
+                : L.F("Puntos de restauración: {0}", points.Count) + (points.FirstOrDefault() is { } last ? L.F(" · Último: \"{0}\"", last.Description) : string.Empty);
             StatusIcon.Foreground = (Brush)Application.Current.Resources[_enabled ? "SystemFillColorSuccessBrush" : "SystemFillColorCautionBrush"];
-            EnableButton.Content = _enabled ? "Aplicar" : "Activar";
+            EnableButton.Content = _enabled ? L.T("Aplicar") : L.T("Activar");
             CreateButton.IsEnabled = _enabled;
         }
         catch (Exception ex)
         {
-            StatusTitle.Text = "No pude comprobar la Protección del sistema";
+            StatusTitle.Text = L.T("No pude comprobar la Protección del sistema");
             StatusDetail.Text = ex.Message;
         }
     }
@@ -87,7 +87,7 @@ public sealed partial class ProtectionPage : Page
     private async void Enable_Click(object sender, RoutedEventArgs e)
     {
         var percent = double.IsNaN(MaxPercentBox.Value) ? 10 : (int)MaxPercentBox.Value;
-        await Operation.RunAsync("Activando la Protección del sistema...", "Enable-ArkanoSystemProtection",
+        await Operation.RunAsync(L.T("Activando la Protección del sistema..."), "Enable-ArkanoSystemProtection",
             new Dictionary<string, object> { ["MaxPercent"] = Math.Clamp(percent, 1, 50) });
         await LoadAsync();
     }
@@ -97,14 +97,14 @@ public sealed partial class ProtectionPage : Page
         var name = NameBox.Text.Trim();
         if (name.Length == 0)
         {
-            Operation.Show(InfoBarSeverity.Informational, "Escribe un nombre", "El punto de restauración necesita un nombre para reconocerlo después.");
+            Operation.Show(InfoBarSeverity.Informational, L.T("Escribe un nombre"), L.T("El punto de restauración necesita un nombre para reconocerlo después."));
             return;
         }
-        await Operation.RunAsync("Creando el punto de restauración (puede tardar uno o dos minutos)...", "New-ArkanoRestorePoint",
+        await Operation.RunAsync(L.T("Creando el punto de restauración (puede tardar uno o dos minutos)..."), "New-ArkanoRestorePoint",
             new Dictionary<string, object> { ["Description"] = name });
         await LoadAsync();
     }
 
     private async void OpenRestore_Click(object sender, RoutedEventArgs e) =>
-        await Operation.RunAsync("Abriendo Restaurar sistema...", "Start-ArkanoSystemRestoreUI");
+        await Operation.RunAsync(L.T("Abriendo Restaurar sistema..."), "Start-ArkanoSystemRestoreUI");
 }

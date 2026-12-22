@@ -2,26 +2,27 @@
     x:Class="ArkanoBot.Views.Pages.DashboardPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ArkanoBot.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:controls="clr-namespace:ArkanoBot.Controls"
-    Title="Inicio"
+    Title="{loc:T Text='Inicio'}"
     ScrollViewer.CanContentScroll="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageContentStyle}">
             <Grid>
                 <StackPanel>
-                    <TextBlock Text="Panel de control" Style="{StaticResource PageSectionStyle}" />
-                    <TextBlock Text="Especificaciones del equipo" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{loc:T Text='Panel de control'}" Style="{StaticResource PageSectionStyle}" />
+                    <TextBlock Text="{loc:T Text='Especificaciones del equipo'}" Style="{StaticResource PageTitleStyle}" />
                 </StackPanel>
-                <ui:Button x:Name="RefreshButton" Content="Actualizar datos" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                <ui:Button x:Name="RefreshButton" Content="{loc:T Text='Actualizar datos'}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                            Click="Refresh_Click">
                     <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowClockwise24" /></ui:Button.Icon>
                 </ui:Button>
             </Grid>
 
             <ui:InfoBar x:Name="ErrorBar" Margin="0,16,0,0" Severity="Error" IsClosable="False"
-                        Title="No pude leer los datos del equipo" />
+                        Title="{loc:T Text='No pude leer los datos del equipo'}" />
             <ProgressBar x:Name="LoadingBar" Margin="0,16,0,0" IsIndeterminate="True" Visibility="Collapsed" />
 
             <!-- Edición de ArkanoidOS -->
@@ -42,26 +43,26 @@
             </ui:Card>
 
             <!-- Rendimiento en vivo -->
-            <TextBlock Text="Rendimiento en vivo" Style="{StaticResource GroupHeaderStyle}" />
+            <TextBlock Text="{loc:T Text='Rendimiento en vivo'}" Style="{StaticResource GroupHeaderStyle}" />
             <UniformGrid Columns="3" Margin="-6,0">
                 <ui:Card Margin="6,0" Padding="20">
                     <StackPanel HorizontalAlignment="Center">
-                        <controls:RingGauge x:Name="CpuGauge" Unit="en uso" HorizontalAlignment="Center" />
-                        <TextBlock Text="Procesador" Style="{StaticResource BodyStrongStyle}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                        <controls:RingGauge x:Name="CpuGauge" Unit="{loc:T Text='en uso'}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:T Text='Procesador'}" Style="{StaticResource BodyStrongStyle}" HorizontalAlignment="Center" Margin="0,10,0,0" />
                         <TextBlock x:Name="CpuDetail" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" />
                     </StackPanel>
                 </ui:Card>
                 <ui:Card Margin="6,0" Padding="20">
                     <StackPanel HorizontalAlignment="Center">
-                        <controls:RingGauge x:Name="RamGauge" Unit="en uso" HorizontalAlignment="Center" />
-                        <TextBlock Text="Memoria RAM" Style="{StaticResource BodyStrongStyle}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                        <controls:RingGauge x:Name="RamGauge" Unit="{loc:T Text='en uso'}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:T Text='Memoria RAM'}" Style="{StaticResource BodyStrongStyle}" HorizontalAlignment="Center" Margin="0,10,0,0" />
                         <TextBlock x:Name="RamDetail" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" />
                     </StackPanel>
                 </ui:Card>
                 <ui:Card Margin="6,0" Padding="20">
                     <StackPanel HorizontalAlignment="Center">
-                        <controls:RingGauge x:Name="DiskGauge" Unit="ocupado" HorizontalAlignment="Center" />
-                        <TextBlock x:Name="DiskTitle" Text="Disco del sistema" Style="{StaticResource BodyStrongStyle}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                        <controls:RingGauge x:Name="DiskGauge" Unit="{loc:T Text='ocupado'}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="DiskTitle" Text="{loc:T Text='Disco del sistema'}" Style="{StaticResource BodyStrongStyle}" HorizontalAlignment="Center" Margin="0,10,0,0" />
                         <TextBlock x:Name="DiskDetail" Style="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" />
                     </StackPanel>
                 </ui:Card>
@@ -74,7 +75,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="DeveloperBoard24" Margin="0,0,10,0" />
-                            <TextBlock Text="Procesador" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:T Text='Procesador'}" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock x:Name="CpuText" Style="{StaticResource BodyStyle}" Text="—" Margin="0,6,0,0" />
                     </StackPanel>
@@ -83,7 +84,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Ram20" Margin="0,0,10,0" />
-                            <TextBlock Text="Memoria RAM" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:T Text='Memoria RAM'}" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock x:Name="RamText" Style="{StaticResource BodyStyle}" Text="—" Margin="0,6,0,0" />
                     </StackPanel>
@@ -92,7 +93,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Desktop24" Margin="0,0,10,0" />
-                            <TextBlock Text="Gráficos" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:T Text='Gráficos'}" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock x:Name="GpuText" Style="{StaticResource BodyStyle}" Text="—" Margin="0,6,0,0" />
                     </StackPanel>
@@ -101,7 +102,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="HardDrive20" Margin="0,0,10,0" />
-                            <TextBlock Text="Almacenamiento del sistema" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:T Text='Almacenamiento del sistema'}" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock x:Name="DiskText" Style="{StaticResource BodyStyle}" Text="—" Margin="0,6,0,0" />
                     </StackPanel>
@@ -109,15 +110,15 @@
             </UniformGrid>
 
             <!-- Motor -->
-            <TextBlock Text="Motor del bot" Style="{StaticResource GroupHeaderStyle}" />
-            <ui:CardControl x:Name="EngineCard" Header="Iniciando el motor…">
+            <TextBlock Text="{loc:T Text='Motor del bot'}" Style="{StaticResource GroupHeaderStyle}" />
+            <ui:CardControl x:Name="EngineCard" Header="{loc:T Text='Iniciando el motor…'}">
                 <ui:CardControl.Icon><ui:SymbolIcon Symbol="WindowConsole20" /></ui:CardControl.Icon>
                 <TextBlock x:Name="EngineDetail" Style="{StaticResource SecondaryTextStyle}" TextAlignment="Right" MaxWidth="420" />
             </ui:CardControl>
 
             <TextBlock Style="{StaticResource SecondaryTextStyle}" Margin="0,16,0,0"
                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                       Text="Estos datos sólo se leen en este equipo: ARKANO no los envía a ningún sitio." />
+                       Text="{loc:T Text='Estos datos sólo se leen en este equipo: ARKANO no los envía a ningún sitio.'}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

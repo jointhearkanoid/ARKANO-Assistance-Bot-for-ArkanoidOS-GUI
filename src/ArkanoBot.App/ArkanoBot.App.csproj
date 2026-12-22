@@ -55,6 +55,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Catálogo en inglés; el español es el texto de origen (Localization\L.cs). -->
+    <EmbeddedResource Include="Localization\en.json" LogicalName="ArkanoBot.Localization.en.json" />
+    <Using Include="ArkanoBot.Localization" />
     <Content Include="Assets\**\*.*" CopyToOutputDirectory="PreserveNewest" />
     <!-- Motor del bot de consola (sincronizado con tools\Sync-Bot.ps1) -->
     <Content Include="Bot\**\*.*" CopyToOutputDirectory="PreserveNewest" />

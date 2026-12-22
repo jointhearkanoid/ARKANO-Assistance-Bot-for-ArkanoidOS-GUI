@@ -13,10 +13,10 @@ public static class Dialogs
     public static ContentDialogHost? Host { get; set; }
 
     public static async Task<bool> ConfirmAsync(string title, string message,
-        string primaryText = "Continuar", string closeText = "Cancelar", bool primaryIsDefault = false)
+        string? primaryText = null, string? closeText = null, bool primaryIsDefault = false)
     {
         var dialog = Create(title, Wrap(message), closeText);
-        dialog.PrimaryButtonText = primaryText;
+        dialog.PrimaryButtonText = primaryText ?? L.T("Continuar");
         dialog.DefaultButton = primaryIsDefault ? ContentDialogButton.Primary : ContentDialogButton.Close;
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
@@ -32,13 +32,13 @@ public static class Dialogs
         panel.Children.Add(Wrap(message));
         panel.Children.Add(new TextBlock
         {
-            Text = $"Para confirmar, escribe {expected}:",
+            Text = L.F("Para confirmar, escribe {0}:", expected),
             Margin = new Thickness(0, 12, 0, 0),
             FontWeight = FontWeights.SemiBold,
             Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("TextFillColorPrimaryBrush"),
         });
         panel.Children.Add(box);
-        var dialog = Create(title, panel, "Cancelar");
+        var dialog = Create(title, panel, L.T("Cancelar"));
         dialog.PrimaryButtonText = primaryText;
         dialog.DefaultButton = ContentDialogButton.Close;
         dialog.IsPrimaryButtonEnabled = false;
@@ -49,11 +49,11 @@ public static class Dialogs
 
     public static async Task InfoAsync(string title, string message)
     {
-        await Create(title, Wrap(message), "Aceptar").ShowAsync();
+        await Create(title, Wrap(message), L.T("Aceptar")).ShowAsync();
     }
 
     /// <summary>Diálogo con contenido propio (p. ej. un cuadro de texto para la clave de Office).</summary>
-    public static async Task<bool> ShowAsync(string title, object content, string primaryText, string closeText = "Cancelar")
+    public static async Task<bool> ShowAsync(string title, object content, string primaryText, string? closeText = null)
     {
         var dialog = Create(title, content, closeText);
         dialog.PrimaryButtonText = primaryText;
@@ -74,14 +74,14 @@ public static class Dialogs
         }
     }
 
-    private static ContentDialog Create(string title, object content, string closeText)
+    private static ContentDialog Create(string title, object content, string? closeText)
     {
-        var host = Host ?? throw new InvalidOperationException("La ventana principal todavía no está lista.");
+        var host = Host ?? throw new InvalidOperationException(L.T("La ventana principal todavía no está lista."));
         return new ContentDialog(host)
         {
             Title = title,
             Content = content,
-            CloseButtonText = closeText,
+            CloseButtonText = closeText ?? L.T("Cancelar"),
             DialogMaxWidth = 560,
         };
     }

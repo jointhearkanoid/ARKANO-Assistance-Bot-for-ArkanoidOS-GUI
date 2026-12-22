@@ -43,14 +43,17 @@ public partial class OptimizationPage : Page, IArkanoPage
         if (OsInfo.Build < 9200)
         {
             // Windows 7 no tiene apps de la Tienda, y su Administrador de tareas no gestiona el inicio.
-            BloatRow.Description = "No disponible en Windows 7: no tiene apps de la Tienda que desinstalar.";
+            BloatRow.Description = L.T("No disponible en Windows 7: no tiene apps de la Tienda que desinstalar.");
             BloatRow.IsEnabled = false;
-            StartupRow.Description = "Elige qué programas se inician con Windows (igual que en la Configuración del sistema, msconfig).";
+            StartupRow.Description = L.T("Elige qué programas se inician con Windows (igual que en la Configuración del sistema, msconfig).");
         }
     }
 
     /// <summary>Catálogo cargado (lo reutilizan las páginas de categoría).</summary>
     public static IReadOnlyList<TweakCategory> Categories { get; private set; } = [];
+
+    /// <summary>Olvida el catálogo para volver a cargarlo (al cambiar de idioma).</summary>
+    public static void ResetCatalog() => Categories = [];
 
     public static async Task<IReadOnlyList<TweakCategory>> LoadCatalogAsync()
     {
@@ -63,15 +66,15 @@ public partial class OptimizationPage : Page, IArkanoPage
         var categories = output.Where(o => o.Str("Kind") == "Category").Select(o => new TweakCategory
         {
             Id = o.Str("Id"),
-            Name = o.Str("Name"),
-            Description = o.Str("Description"),
+            Name = L.Bot(o.Str("Name")),
+            Description = L.Bot(o.Str("Description")),
         }).ToList();
         foreach (var t in tweaks)
         {
             var category = categories.FirstOrDefault(c => c.Id == t.Category);
             if (category is null)
             {
-                category = new TweakCategory { Id = "other", Name = "Otros", Description = "Otros ajustes." };
+                category = new TweakCategory { Id = "other", Name = L.T("Otros"), Description = L.T("Otros ajustes.") };
                 categories.Add(category);
             }
             category.Tweaks.Add(t);

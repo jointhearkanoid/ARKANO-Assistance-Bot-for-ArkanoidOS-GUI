@@ -4,12 +4,13 @@
     x:Class="ArkanoBot.Views.Onboarding.ReadyPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:ArkanoBot.Localization"
     Background="Transparent">
 
     <Grid>
         <Button Style="{StaticResource SubtleButtonStyle}" Width="40" Height="72" Margin="8,0,0,0"
                 HorizontalAlignment="Left" VerticalAlignment="Center"
-                ToolTipService.ToolTip="Anterior" Click="Back_Click">
+                ToolTipService.ToolTip="{loc:T Text='Anterior'}" Click="Back_Click">
             <FontIcon Glyph="&#xE76B;" FontSize="14" />
         </Button>
 
@@ -18,25 +19,25 @@
                 <EntranceThemeTransition FromVerticalOffset="30" IsStaggeringEnabled="True" />
             </StackPanel.ChildrenTransitions>
 
-            <TextBlock Style="{StaticResource OnboardingTitleStyle}" Text="You're one step away from being ready to go." />
+            <TextBlock Style="{StaticResource OnboardingTitleStyle}" Text="{loc:T Text='Estás a un paso de empezar.'}" />
             <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="You're just one step away from being ready to get started! Now that you know my features (and how they are improved thanks to my brand new GUI), the last step is to collect a few data about your computer and the ArkanoidOS edition you have installed, so I can work better and I can customize my portfolio of available options according to your computer." />
+                       Text="{loc:T Text='¡Sólo falta un paso para empezar! Ahora que conoces mis funciones (y cómo mejoran gracias a mi nueva interfaz gráfica), lo último es recopilar algunos datos de tu equipo y de la edición de ArkanoidOS que tienes instalada, para trabajar mejor y adaptar las opciones disponibles a tu equipo.'}" />
             <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="Don't worry, your data will not be sent, and for your security, it will be deleted every 1 hour (and re-collected again when you reopen me) or if you uninstall me." />
+                       Text="{loc:T Text='No te preocupes: tus datos no se envían a ningún sitio y, por tu seguridad, se borran cada hora (y se vuelven a recopilar cuando me abres de nuevo) o si me desinstalas.'}" />
             <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="Click Start whenever you want, I'm ready to start! Only you are missing :)" />
+                       Text="{loc:T Text='Haz clic en Empezar cuando quieras. ¡Yo ya estoy listo! Sólo faltas tú :)'}" />
 
-            <Button x:Name="StartButton" Content="Start" Style="{StaticResource AccentButtonStyle}"
+            <Button x:Name="StartButton" Content="{loc:T Text='Empezar'}" Style="{StaticResource AccentButtonStyle}"
                     MinWidth="120" HorizontalAlignment="Center" Margin="0,16,0,0" Click="Start_Click" />
 
             <StackPanel x:Name="CollectingPanel" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Visibility="Collapsed">
                 <ProgressRing IsActive="True" Width="20" Height="20" />
-                <TextBlock Text="Collecting data about your computer..." VerticalAlignment="Center" />
+                <TextBlock Text="{loc:T Text='Recopilando los datos de tu equipo...'}" VerticalAlignment="Center" />
             </StackPanel>
 
             <InfoBar x:Name="ErrorBar" Severity="Warning" IsClosable="True"
-                     Title="I couldn't collect all your computer data"
-                     Message="You can continue anyway; I'll try again later." />
+                     Title="{loc:T Text='No pude recopilar todos los datos de tu equipo'}"
+                     Message="{loc:T Text='Puedes continuar de todos modos; lo intentaré de nuevo más tarde.'}" />
         </StackPanel>
     </Grid>
 </Page>

@@ -39,7 +39,7 @@ public sealed partial class BloatAppsPage : Page
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude buscar las apps preinstaladas", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude buscar las apps preinstaladas"), ex.Message);
         }
         finally
         {
@@ -65,15 +65,15 @@ public sealed partial class BloatAppsPage : Page
         var selected = _items.Where(i => i.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            Operation.Show(InfoBarSeverity.Informational, "No seleccionaste ninguna app", "Marca las apps que quieres desinstalar.");
+            Operation.Show(InfoBarSeverity.Informational, L.T("No seleccionaste ninguna app"), L.T("Marca las apps que quieres desinstalar."));
             return;
         }
-        if (!await Dialogs.ConfirmAsync(XamlRoot, $"¿Desinstalar {selected.Count} apps?",
-                string.Join("\n", selected.Select(s => "• " + s.Name)), "Desinstalar"))
+        if (!await Dialogs.ConfirmAsync(XamlRoot, L.F("¿Desinstalar {0} apps?", selected.Count),
+                string.Join("\n", selected.Select(s => "• " + s.Name)), L.T("Desinstalar")))
         {
             return;
         }
-        var result = await Operation.RunAsync("Desinstalando las apps seleccionadas...", "Remove-ArkanoBloatApps",
+        var result = await Operation.RunAsync(L.T("Desinstalando las apps seleccionadas..."), "Remove-ArkanoBloatApps",
             new Dictionary<string, object> { ["Packages"] = selected.Select(s => (object)s.Source).ToArray() }, showOutput: true);
         if (result.Success || result.Message.Length > 0)
         {

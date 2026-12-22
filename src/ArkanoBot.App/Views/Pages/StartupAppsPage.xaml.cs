@@ -24,7 +24,7 @@ public sealed partial class StartupAppsPage : Page
                 Source = o,
                 Name = o.Str("Name"),
                 Command = o.Str("Command"),
-                Scope = o.Str("Scope"),
+                Scope = L.Bot(o.Str("Scope")),
                 Enabled = o.Bool("Enabled"),
             }).OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             StartupList.ItemsSource = items;
@@ -32,7 +32,7 @@ public sealed partial class StartupAppsPage : Page
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude leer los programas de inicio", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude leer los programas de inicio"), ex.Message);
         }
         finally
         {
@@ -54,13 +54,13 @@ public sealed partial class StartupAppsPage : Page
             await ArkanoBotService.Instance.InvokeAsync("Set-ArkanoStartupEntryState",
                 new Dictionary<string, object> { ["Entry"] = item.Source, ["Enabled"] = enable });
             item.Enabled = enable;
-            Operation.Show(InfoBarSeverity.Success, enable ? $"{item.Name} se iniciará con Windows" : $"{item.Name} ya no se iniciará con Windows",
-                "El cambio se aplicará en el próximo inicio de sesión.");
+            Operation.Show(InfoBarSeverity.Success, enable ? L.F("{0} se iniciará con Windows", item.Name) : L.F("{0} ya no se iniciará con Windows", item.Name),
+                L.T("El cambio se aplicará en el próximo inicio de sesión."));
         }
         catch (Exception ex)
         {
             toggle.IsOn = item.Enabled;
-            Operation.Show(InfoBarSeverity.Error, $"No pude cambiar {item.Name}", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.F("No pude cambiar {0}", item.Name), ex.Message);
         }
         finally
         {

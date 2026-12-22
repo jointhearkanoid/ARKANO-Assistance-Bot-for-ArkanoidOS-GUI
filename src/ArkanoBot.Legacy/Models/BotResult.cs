@@ -23,7 +23,7 @@ public sealed class BotResult(bool success, string message, bool rebootRequired,
         }
         return new BotResult(
             success: obj.Properties["Success"]?.Value is true,
-            message: obj.Properties["Message"]?.Value?.ToString() ?? string.Empty,
+            message: L.Bot(obj.Properties["Message"]?.Value?.ToString()),
             rebootRequired: obj.Properties["RebootRequired"]?.Value is true,
             data: data);
     }

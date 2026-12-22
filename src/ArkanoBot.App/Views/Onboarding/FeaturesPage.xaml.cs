@@ -11,31 +11,18 @@ public sealed partial class FeaturesPage : Page
     private sealed record Slide(string Title, string? Highlight, string Body);
 
     // Textos de los Frames 2 a 6 del diseño de Figma.
-    private static readonly Slide[] Slides =
+    private static Slide[] Slides =>
     [
-        new("All-in-one. No more file downloads.", null,
-            "By simply having me installed, you don't need to manually download and install your favorite programs! I am an almost all-in-one bot, " +
-            "which installs your most common and used programs to help you get started with your newly installed ArkanoidOS or if you require new " +
-            "programs having ArkanoidOS installed for quite some time.\n" +
-            "It's as simple as selecting the program, hitting Install, and you're done! I'll take care of the hard work ;)"),
-        new("A system tailored to your needs. Now easier than ever.", null,
-            "Gone are the days when you have to follow complicated (and some risky) procedures to get a Windows that fits you. What do you think: " +
-            "I'm your in-system mechanic too! Simple things like switching between dark and light modes, transparency effects, emphasis colors and " +
-            "applying system fonts are now much easier to do.\n" +
-            "Just specify what you need and I'll work for it within the system without you moving anything :)"),
-        new("From 500MB of RAM available - ", "to 3GB of RAM available.",
-            "I've got you covered when it comes to the performance of your PC. If you find yourself in a performance pinch, come to me and I'll get " +
-            "those pesky performance suckers out of your way! Work more, create more, play more, study more and be more you; worry less about " +
-            "fixing performance problems yourself."),
-        new("Make your PC's performance a plus. A toolbox always at hand.", null,
-            "Did you know that your Windows hides in its guts super useful tools that will help you get the most out of it in useful tasks? Well... I've " +
-            "consolidated them into one convenient toolbox! I also leave it in your hands, so that you can use it through me whenever you need it.\n" +
-            "The extended functionalities of your PC don't have to be exclusive or hard to find!"),
-        new("Always protected against unforeseen events. That's how your ArkanoidOS experience should be.", null,
-            "A good ArkanoidOS user is always one step ahead of disasters or unforeseen events! And as your assistant within the system, it is also " +
-            "part of my mission. That's why I'm giving you a quick and easy way to enable System Protection, so you can create restore points and use " +
-            "them to recover your PC from disasters in case something I do wreaks havoc on the system, or if you suddenly get a virus or something " +
-            "accidentally goes wrong and the system malfunctions.\n\nA dynamic duo always ahead of disasters!"),
+        new(L.T("Todo en uno. Se acabaron las descargas manuales."), null,
+            L.T("Con sólo tenerme instalado, ¡no necesitas descargar e instalar a mano tus programas favoritos! Soy un bot casi todo en uno: instalo los programas más comunes y usados para que empieces con tu ArkanoidOS recién instalado, o para cuando necesites programas nuevos aunque lleves tiempo usándolo.\nEs tan sencillo como elegir el programa, pulsar Instalar ¡y listo! Yo me encargo del trabajo duro ;)")),
+        new(L.T("Un sistema a tu medida. Ahora más fácil que nunca."), null,
+            L.T("Atrás quedaron los días de seguir procedimientos complicados (y algunos arriesgados) para tener un Windows a tu gusto. ¿Qué te parece? ¡También soy el mecánico de tu sistema! Cosas sencillas como cambiar entre los modos oscuro y claro, los efectos de transparencia, los colores de énfasis o la fuente del sistema ahora son mucho más fáciles.\nDime qué necesitas y yo lo haré dentro del sistema sin que tengas que mover nada :)")),
+        new(L.T("De 500 MB de RAM disponibles... "), L.T("a 3 GB de RAM disponibles."),
+            L.T("Te cubro la espalda con el rendimiento de tu PC. Si te ves en un apuro, ven a mí y quitaré de en medio a esos molestos devoradores de recursos. Trabaja más, crea más, juega más, estudia más y sé más tú; preocúpate menos por arreglar los problemas de rendimiento por tu cuenta.")),
+        new(L.T("Haz que el rendimiento de tu PC sea un plus. Una caja de herramientas siempre a mano."), null,
+            L.T("¿Sabías que tu Windows esconde en sus entrañas herramientas utilísimas para sacarle el máximo partido? Pues... ¡las he reunido en una práctica caja de herramientas! También la dejo en tus manos, para que la uses a través de mí cuando la necesites.\n¡Las funciones avanzadas de tu PC no tienen por qué ser exclusivas ni difíciles de encontrar!")),
+        new(L.T("Siempre a salvo de los imprevistos. Así debe ser tu experiencia con ArkanoidOS."), null,
+            L.T("¡Quien usa bien ArkanoidOS siempre va un paso por delante de los desastres y los imprevistos! Y como tu asistente dentro del sistema, eso también es parte de mi misión. Por eso te doy una forma rápida y fácil de activar la Protección del sistema: así puedes crear puntos de restauración y usarlos para recuperar tu PC si algo que yo haga causa estragos, si de pronto entra un virus o si algo sale mal por accidente y el sistema falla.\n\n¡Un dúo dinámico siempre por delante de los desastres!")),
     ];
 
     private int _index = -1;

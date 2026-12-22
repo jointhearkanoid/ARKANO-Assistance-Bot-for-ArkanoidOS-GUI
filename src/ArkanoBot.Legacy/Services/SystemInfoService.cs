@@ -36,7 +36,7 @@ public static class SystemInfoService
     public static async Task<SystemInfo> GetAsync()
     {
         var output = await ArkanoBotService.Instance.InvokeScriptAsync(CollectScript).ConfigureAwait(false);
-        var obj = output.LastOrDefault() ?? throw new ArkanoBotException("No se pudieron obtener los datos del equipo.");
+        var obj = output.LastOrDefault() ?? throw new ArkanoBotException(L.T("No se pudieron obtener los datos del equipo."));
         return new SystemInfo
         {
             ProductName = obj.Str("ProductName"),

@@ -2,38 +2,39 @@
     x:Class="ArkanoBot.Views.Pages.PersonalizationPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ArkanoBot.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:controls="clr-namespace:ArkanoBot.Controls"
-    Title="Personalización"
+    Title="{loc:T Text='Personalización'}"
     ScrollViewer.CanContentScroll="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock Text="Personalización" Style="{StaticResource PageSectionStyle}" />
-            <TextBlock Text="Configurar el aspecto del sistema" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,16" />
+            <TextBlock Text="{loc:T Text='Personalización'}" Style="{StaticResource PageSectionStyle}" />
+            <TextBlock Text="{loc:T Text='Configurar el aspecto del sistema'}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,16" />
 
             <controls:OperationPanel x:Name="Operation" />
 
             <StackPanel x:Name="Actions">
                 <!-- Colores y tema -->
-                <TextBlock Text="Colores y tema" Style="{StaticResource GroupHeaderStyle}" Margin="0,4,0,8" />
-                <controls:SettingRow x:Name="ModeRow" Symbol="DarkTheme24" Header="Modo de color"
-                                     Description="Oscuro o claro para las aplicaciones, la barra de tareas e Inicio. Se reinicia el Explorador de Windows.">
+                <TextBlock Text="{loc:T Text='Colores y tema'}" Style="{StaticResource GroupHeaderStyle}" Margin="0,4,0,8" />
+                <controls:SettingRow x:Name="ModeRow" Symbol="DarkTheme24" Header="{loc:T Text='Modo de color'}"
+                                     Description="{loc:T Text='Oscuro o claro para las aplicaciones, la barra de tareas e Inicio. Se reinicia el Explorador de Windows.'}">
                     <StackPanel Orientation="Horizontal">
                         <ComboBox x:Name="ModeCombo" SelectedIndex="0" MinWidth="120" Margin="0,0,8,0">
-                            <ComboBoxItem Content="Oscuro" />
-                            <ComboBoxItem Content="Claro" />
+                            <ComboBoxItem Content="{loc:T Text='Oscuro'}" />
+                            <ComboBoxItem Content="{loc:T Text='Claro'}" />
                         </ComboBox>
                         <ComboBox x:Name="ScopeCombo" SelectedIndex="0" MinWidth="200" Margin="0,0,8,0">
-                            <ComboBoxItem Content="Apps y sistema" />
-                            <ComboBoxItem Content="Sólo las apps" />
-                            <ComboBoxItem Content="Sólo barra de tareas e Inicio" />
+                            <ComboBoxItem Content="{loc:T Text='Apps y sistema'}" />
+                            <ComboBoxItem Content="{loc:T Text='Sólo las apps'}" />
+                            <ComboBoxItem Content="{loc:T Text='Sólo barra de tareas e Inicio'}" />
                         </ComboBox>
-                        <ui:Button Content="Aplicar" Click="ApplyMode_Click" />
+                        <ui:Button Content="{loc:T Text='Aplicar'}" Click="ApplyMode_Click" />
                     </StackPanel>
                 </controls:SettingRow>
-                <controls:SettingRow x:Name="TransparencyRow" Symbol="Blur24" Header="Efectos de transparencia"
-                                     Description="Ventanas y superficies ligeramente translúcidas (Acrylic y Mica).">
+                <controls:SettingRow x:Name="TransparencyRow" Symbol="Blur24" Header="{loc:T Text='Efectos de transparencia'}"
+                                     Description="{loc:T Text='Ventanas y superficies ligeramente translúcidas (Acrylic y Mica).'}">
                     <ui:ToggleSwitch x:Name="TransparencyToggle" Checked="Transparency_Toggled" Unchecked="Transparency_Toggled" />
                 </controls:SettingRow>
 
@@ -47,9 +48,9 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Color de énfasis" FontSize="14" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{loc:T Text='Color de énfasis'}" FontSize="14" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                 <TextBlock x:Name="AccentDescription" Style="{StaticResource SecondaryTextStyle}"
-                                           Text="Elige uno de la paleta de ArkanoidOS o un color personalizado." />
+                                           Text="{loc:T Text='Elige uno de la paleta de ArkanoidOS o un color personalizado.'}" />
                             </StackPanel>
                             <Border x:Name="AccentPreview" Grid.Column="1" Width="28" Height="28" CornerRadius="4" Margin="16,0"
                                     BorderThickness="1" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" />
@@ -70,27 +71,27 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <TextBlock Text="Color personalizado:" VerticalAlignment="Center" Style="{StaticResource BodyStyle}" Margin="0,0,8,0" />
+                            <TextBlock Text="{loc:T Text='Color personalizado:'}" VerticalAlignment="Center" Style="{StaticResource BodyStyle}" Margin="0,0,8,0" />
                             <ui:TextBox x:Name="AccentHexBox" Width="130" MaxLength="7" FontFamily="Consolas" PlaceholderText="#RRGGBB" Margin="0,0,8,0" />
-                            <ui:Button Content="Usar este color" Click="UseCustomColor_Click" />
+                            <ui:Button Content="{loc:T Text='Usar este color'}" Click="UseCustomColor_Click" />
                         </StackPanel>
-                        <CheckBox x:Name="AccentStartCheck" Content="Mostrar el color en Inicio y en la barra de tareas" Margin="0,12,0,0" />
-                        <CheckBox x:Name="AccentTitleCheck" Content="Mostrar el color en las barras de título y los bordes de las ventanas"
+                        <CheckBox x:Name="AccentStartCheck" Content="{loc:T Text='Mostrar el color en Inicio y en la barra de tareas'}" Margin="0,12,0,0" />
+                        <CheckBox x:Name="AccentTitleCheck" Content="{loc:T Text='Mostrar el color en las barras de título y los bordes de las ventanas'}"
                                   IsChecked="True" Margin="0,8,0,0" />
-                        <ui:Button Content="Aplicar color de énfasis" Appearance="Primary" Margin="0,12,0,0" Click="ApplyAccent_Click" />
+                        <ui:Button Content="{loc:T Text='Aplicar color de énfasis'}" Appearance="Primary" Margin="0,12,0,0" Click="ApplyAccent_Click" />
                     </StackPanel>
                 </ui:CardExpander>
 
                 <!-- Temas -->
-                <TextBlock Text="Temas oficiales de ArkanoidOS" Style="{StaticResource GroupHeaderStyle}" />
+                <TextBlock Text="{loc:T Text='Temas oficiales de ArkanoidOS'}" Style="{StaticResource GroupHeaderStyle}" />
                 <TextBlock x:Name="NoThemesText" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
-                           Text="No encontré temas en la carpeta del bot." />
+                           Text="{loc:T Text='No encontré temas en la carpeta del bot.'}" />
                 <ItemsControl x:Name="ThemeList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <controls:SettingRow Symbol="ImageMultiple24" Header="{Binding Name}" Description="{Binding Description}"
                                                  IsEnabled="{Binding IsSupported}">
-                                <ui:Button Content="Aplicar" MinWidth="96" Tag="{Binding}" Click="ApplyTheme_Click" />
+                                <ui:Button Content="{loc:T Text='Aplicar'}" MinWidth="96" Tag="{Binding}" Click="ApplyTheme_Click" />
                             </controls:SettingRow>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -98,48 +99,48 @@
 
                 <!-- Inicio y barra de tareas (Windows 10 y 11) -->
                 <StackPanel x:Name="StartGroup">
-                    <TextBlock Text="Inicio y barra de tareas" Style="{StaticResource GroupHeaderStyle}" />
-                    <controls:SettingRow Symbol="Lightbulb24" Header="Sugerencias en Inicio"
-                                         Description="Desactiva &quot;Mostrar sugerencias ocasionalmente en Inicio&quot; y las recomendaciones de Windows 11.">
-                        <ui:Button Content="Desactivar" MinWidth="96" Click="DisableSuggestions_Click" />
+                    <TextBlock Text="{loc:T Text='Inicio y barra de tareas'}" Style="{StaticResource GroupHeaderStyle}" />
+                    <controls:SettingRow Symbol="Lightbulb24" Header="{loc:T Text='Sugerencias en Inicio'}"
+                                         Description="{loc:T Text='Desactiva &quot;Mostrar sugerencias ocasionalmente en Inicio&quot; y las recomendaciones de Windows 11.'}">
+                        <ui:Button Content="{loc:T Text='Desactivar'}" MinWidth="96" Click="DisableSuggestions_Click" />
                     </controls:SettingRow>
-                    <controls:SettingRow x:Name="TaskbarRow" Symbol="AlignCenterHorizontal24" Header="Alineación de la barra de tareas"
-                                         Description="Iconos de la barra de tareas a la izquierda o en el centro (sólo ArkanoidOS 11).">
+                    <controls:SettingRow x:Name="TaskbarRow" Symbol="AlignCenterHorizontal24" Header="{loc:T Text='Alineación de la barra de tareas'}"
+                                         Description="{loc:T Text='Iconos de la barra de tareas a la izquierda o en el centro (sólo ArkanoidOS 11).'}">
                         <ComboBox x:Name="TaskbarCombo" MinWidth="140" SelectionChanged="Taskbar_SelectionChanged">
-                            <ComboBoxItem Content="Izquierda" />
-                            <ComboBoxItem Content="Centro" />
+                            <ComboBoxItem Content="{loc:T Text='Izquierda'}" />
+                            <ComboBoxItem Content="{loc:T Text='Centro'}" />
                         </ComboBox>
                     </controls:SettingRow>
                 </StackPanel>
 
                 <!-- Fuente -->
-                <TextBlock Text="Fuente del sistema" Style="{StaticResource GroupHeaderStyle}" />
+                <TextBlock Text="{loc:T Text='Fuente del sistema'}" Style="{StaticResource GroupHeaderStyle}" />
                 <ui:Card Margin="0,0,0,6">
                     <StackPanel>
                         <TextBlock Style="{StaticResource BodyStyle}"
-                                   Text="Reemplaza Segoe UI por otra fuente instalada en todo el sistema. Algunos programas pueden verse distintos; puedes volver a Segoe UI cuando quieras. Necesita cerrar sesión o reiniciar." />
-                        <ui:AutoSuggestBox x:Name="FontBox" PlaceholderText="Busca una fuente instalada" Width="420" HorizontalAlignment="Left"
+                                   Text="{loc:T Text='Reemplaza Segoe UI por otra fuente instalada en todo el sistema. Algunos programas pueden verse distintos; puedes volver a Segoe UI cuando quieras. Necesita cerrar sesión o reiniciar.'}" />
+                        <ui:AutoSuggestBox x:Name="FontBox" PlaceholderText="{loc:T Text='Busca una fuente instalada'}" Width="420" HorizontalAlignment="Left"
                                            Margin="0,12,0,0" TextChanged="FontBox_TextChanged" SuggestionChosen="FontBox_SuggestionChosen" />
                         <TextBlock x:Name="FontPreview" FontSize="20" Text="ARKANO Assistance Bot · Áá Éé Ññ 0123456789" TextWrapping="Wrap"
                                    Margin="0,12,0,0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <ui:Button Content="Aplicar fuente" Appearance="Primary" Margin="0,0,8,0" Click="ApplyFont_Click" />
-                            <ui:Button Content="Restaurar Segoe UI" Click="RestoreFont_Click" />
+                            <ui:Button Content="{loc:T Text='Aplicar fuente'}" Appearance="Primary" Margin="0,0,8,0" Click="ApplyFont_Click" />
+                            <ui:Button Content="{loc:T Text='Restaurar Segoe UI'}" Click="RestoreFont_Click" />
                         </StackPanel>
                     </StackPanel>
                 </ui:Card>
 
                 <!-- Rainmeter -->
                 <TextBlock Text="Rainmeter" Style="{StaticResource GroupHeaderStyle}" />
-                <controls:SettingRow x:Name="RainmeterRow" Symbol="Board24" Header="Skins de Rainmeter"
-                                     Description="Comprobando si Rainmeter está instalado...">
-                    <ui:Button x:Name="RainmeterButton" Content="Instalar un skin (.rmskin)..." IsEnabled="False" Click="InstallSkinFile_Click" />
+                <controls:SettingRow x:Name="RainmeterRow" Symbol="Board24" Header="{loc:T Text='Skins de Rainmeter'}"
+                                     Description="{loc:T Text='Comprobando si Rainmeter está instalado...'}">
+                    <ui:Button x:Name="RainmeterButton" Content="{loc:T Text='Instalar un skin (.rmskin)...'}" IsEnabled="False" Click="InstallSkinFile_Click" />
                 </controls:SettingRow>
                 <ItemsControl x:Name="SkinList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <controls:SettingRow Symbol="Board24" Header="{Binding Name}" Description="Skin incluido con ARKANO">
-                                <ui:Button Content="Instalar" MinWidth="96" Tag="{Binding}" Click="InstallSkin_Click" />
+                            <controls:SettingRow Symbol="Board24" Header="{Binding Name}" Description="{loc:T Text='Skin incluido con ARKANO'}">
+                                <ui:Button Content="{loc:T Text='Instalar'}" MinWidth="96" Tag="{Binding}" Click="InstallSkin_Click" />
                             </controls:SettingRow>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

@@ -2,60 +2,61 @@
     x:Class="ArkanoBot.Views.Pages.ToolboxPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ArkanoBot.Localization"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:controls="clr-namespace:ArkanoBot.Controls"
-    Title="Caja de herramientas"
+    Title="{loc:T Text='Caja de herramientas'}"
     ScrollViewer.CanContentScroll="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock Text="Caja de herramientas" Style="{StaticResource PageSectionStyle}" />
-            <TextBlock Text="Caja de Herramientas de ArkanoidOS" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="{loc:T Text='Caja de herramientas'}" Style="{StaticResource PageSectionStyle}" />
+            <TextBlock Text="{loc:T Text='Caja de Herramientas de ArkanoidOS'}" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Style="{StaticResource BodyStyle}" Margin="0,8,0,16"
-                       Text="Las herramientas de mantenimiento y reparación de Windows, reunidas en un solo lugar. Su salida se muestra aquí mismo, sin abrir ventanas de consola." />
+                       Text="{loc:T Text='Las herramientas de mantenimiento y reparación de Windows, reunidas en un solo lugar. Su salida se muestra aquí mismo, sin abrir ventanas de consola.'}" />
 
             <controls:OperationPanel x:Name="Operation" />
 
             <StackPanel x:Name="Actions">
                 <!-- Disco y archivos del sistema -->
-                <TextBlock Text="Disco y archivos del sistema" Style="{StaticResource GroupHeaderStyle}" Margin="0,4,0,8" />
+                <TextBlock Text="{loc:T Text='Disco y archivos del sistema'}" Style="{StaticResource GroupHeaderStyle}" Margin="0,4,0,8" />
                 <controls:SettingRow Symbol="HardDrive20" Header="CHKDSK"
-                                     Description="Revisa el sistema de archivos de una unidad y, si lo eliges, repara sus errores.">
+                                     Description="{loc:T Text='Revisa el sistema de archivos de una unidad y, si lo eliges, repara sus errores.'}">
                     <StackPanel Orientation="Horizontal">
                         <ComboBox x:Name="ChkdskDriveCombo" MinWidth="170" DisplayMemberPath="Display" Margin="0,0,8,0" />
                         <ComboBox x:Name="ChkdskModeCombo" SelectedIndex="0" MinWidth="200" Margin="0,0,8,0">
-                            <ComboBoxItem Content="Sólo revisar" />
-                            <ComboBoxItem Content="Análisis en línea (/scan)" />
-                            <ComboBoxItem Content="Revisar y reparar (/f)" />
+                            <ComboBoxItem Content="{loc:T Text='Sólo revisar'}" />
+                            <ComboBoxItem Content="{loc:T Text='Análisis en línea (/scan)'}" />
+                            <ComboBoxItem Content="{loc:T Text='Revisar y reparar (/f)'}" />
                         </ComboBox>
-                        <ui:Button Content="Ejecutar" Click="Chkdsk_Click" />
+                        <ui:Button Content="{loc:T Text='Ejecutar'}" Click="Chkdsk_Click" />
                     </StackPanel>
                 </controls:SettingRow>
                 <controls:SettingRow Symbol="DocumentSearch24" Header="SFC (System File Checker)"
-                                     Description="Busca y repara archivos del sistema dañados. Tarda entre 5 y 20 minutos.">
-                    <ui:Button Content="Ejecutar" MinWidth="96" Click="Sfc_Click" />
+                                     Description="{loc:T Text='Busca y repara archivos del sistema dañados. Tarda entre 5 y 20 minutos.'}">
+                    <ui:Button Content="{loc:T Text='Ejecutar'}" MinWidth="96" Click="Sfc_Click" />
                 </controls:SettingRow>
                 <controls:SettingRow x:Name="DismScanRow" Symbol="Search24" Header="DISM /ScanHealth"
-                                     Description="Escanea la imagen de Windows en busca de daños (no cambia nada).">
-                    <ui:Button Content="Ejecutar" MinWidth="96" Click="DismScan_Click" />
+                                     Description="{loc:T Text='Escanea la imagen de Windows en busca de daños (no cambia nada).'}">
+                    <ui:Button Content="{loc:T Text='Ejecutar'}" MinWidth="96" Click="DismScan_Click" />
                 </controls:SettingRow>
                 <controls:SettingRow x:Name="DismRestoreRow" Symbol="Wrench24" Header="DISM /RestoreHealth"
-                                     Description="Escanea y repara la imagen de Windows. Necesita Internet y puede tardar bastante.">
-                    <ui:Button Content="Ejecutar" MinWidth="96" Click="DismRestore_Click" />
+                                     Description="{loc:T Text='Escanea y repara la imagen de Windows. Necesita Internet y puede tardar bastante.'}">
+                    <ui:Button Content="{loc:T Text='Ejecutar'}" MinWidth="96" Click="DismRestore_Click" />
                 </controls:SettingRow>
                 <controls:SettingRow Symbol="Storage24" Header="DISKPART"
-                                     Description="Discos, volúmenes y particiones desde la línea de comandos. Se abre en una ventana aparte.">
-                    <ui:Button Content="Abrir" MinWidth="96" Click="Diskpart_Click" />
+                                     Description="{loc:T Text='Discos, volúmenes y particiones desde la línea de comandos. Se abre en una ventana aparte.'}">
+                    <ui:Button Content="{loc:T Text='Abrir'}" MinWidth="96" Click="Diskpart_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Broom24" Header="Liberar espacio en disco"
-                                     Description="Abre el Liberador de espacio en disco de Windows (cleanmgr) para la unidad del sistema.">
-                    <ui:Button Content="Abrir" MinWidth="96" Click="Cleanmgr_Click" />
+                <controls:SettingRow Symbol="Broom24" Header="{loc:T Text='Liberar espacio en disco'}"
+                                     Description="{loc:T Text='Abre el Liberador de espacio en disco de Windows (cleanmgr) para la unidad del sistema.'}">
+                    <ui:Button Content="{loc:T Text='Abrir'}" MinWidth="96" Click="Cleanmgr_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Delete24" Header="Limpiar archivos temporales"
-                                     Description="Borra los temporales de tu usuario y de Windows. Los archivos en uso se omiten.">
+                <controls:SettingRow Symbol="Delete24" Header="{loc:T Text='Limpiar archivos temporales'}"
+                                     Description="{loc:T Text='Borra los temporales de tu usuario y de Windows. Los archivos en uso se omiten.'}">
                     <StackPanel Orientation="Horizontal">
-                        <CheckBox x:Name="WuCacheCheck" Content="Incluir la caché de Windows Update" Margin="0,0,12,0" />
-                        <ui:Button Content="Limpiar" MinWidth="96" Click="Temp_Click" />
+                        <CheckBox x:Name="WuCacheCheck" Content="{loc:T Text='Incluir la caché de Windows Update'}" Margin="0,0,12,0" />
+                        <ui:Button Content="{loc:T Text='Limpiar'}" MinWidth="96" Click="Temp_Click" />
                     </StackPanel>
                 </controls:SettingRow>
 
@@ -64,78 +65,78 @@
                     <ui:CardExpander.Icon><ui:SymbolIcon Symbol="Eraser24" /></ui:CardExpander.Icon>
                     <ui:CardExpander.Header>
                         <StackPanel>
-                            <TextBlock Text="Formatear unidades" FontSize="14" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{loc:T Text='Formatear unidades'}" FontSize="14" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <TextBlock Style="{StaticResource SecondaryTextStyle}"
-                                       Text="¡Úsala con cuidado! Borra todos los datos de la unidad. La unidad del sistema está protegida." />
+                                       Text="{loc:T Text='¡Úsala con cuidado! Borra todos los datos de la unidad. La unidad del sistema está protegida.'}" />
                         </StackPanel>
                     </ui:CardExpander.Header>
                     <StackPanel HorizontalAlignment="Left" Width="300">
-                        <TextBlock Text="Unidad" Style="{StaticResource BodyStyle}" />
+                        <TextBlock Text="{loc:T Text='Unidad'}" Style="{StaticResource BodyStyle}" />
                         <ComboBox x:Name="FormatDriveCombo" DisplayMemberPath="Display" Margin="0,4,0,12" />
-                        <TextBlock Text="Sistema de archivos" Style="{StaticResource BodyStyle}" />
+                        <TextBlock Text="{loc:T Text='Sistema de archivos'}" Style="{StaticResource BodyStyle}" />
                         <ComboBox x:Name="FormatFsCombo" SelectedIndex="0" Margin="0,4,0,12">
                             <ComboBoxItem Content="NTFS" />
                             <ComboBoxItem Content="exFAT" />
                             <ComboBoxItem Content="FAT32" />
                         </ComboBox>
-                        <TextBlock Text="Nombre (etiqueta) de la unidad" Style="{StaticResource BodyStyle}" />
+                        <TextBlock Text="{loc:T Text='Nombre (etiqueta) de la unidad'}" Style="{StaticResource BodyStyle}" />
                         <ui:TextBox x:Name="FormatLabelBox" MaxLength="32" Margin="0,4,0,12" />
-                        <CheckBox x:Name="FormatQuickCheck" Content="Formato rápido" IsChecked="True" Margin="0,0,0,12" />
+                        <CheckBox x:Name="FormatQuickCheck" Content="{loc:T Text='Formato rápido'}" IsChecked="True" Margin="0,0,0,12" />
                         <TextBlock x:Name="NoFormatText" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed" Margin="0,0,0,8"
-                                   Text="No hay unidades que se puedan formatear." />
-                        <ui:Button Content="Formatear..." HorizontalAlignment="Left" Click="Format_Click" />
+                                   Text="{loc:T Text='No hay unidades que se puedan formatear.'}" />
+                        <ui:Button Content="{loc:T Text='Formatear...'}" HorizontalAlignment="Left" Click="Format_Click" />
                     </StackPanel>
                 </ui:CardExpander>
 
                 <!-- Red -->
-                <TextBlock Text="Red" Style="{StaticResource GroupHeaderStyle}" />
-                <controls:SettingRow Symbol="NetworkCheck24" Header="Conoce tu IP (ipconfig)"
-                                     Description="Busca la línea &quot;Dirección IPv4&quot; de tu adaptador activo: esa es tu IP local.">
+                <TextBlock Text="{loc:T Text='Red'}" Style="{StaticResource GroupHeaderStyle}" />
+                <controls:SettingRow Symbol="NetworkCheck24" Header="{loc:T Text='Conoce tu IP (ipconfig)'}"
+                                     Description="{loc:T Text='Busca la línea &quot;Dirección IPv4&quot; de tu adaptador activo: esa es tu IP local.'}">
                     <StackPanel Orientation="Horizontal">
-                        <CheckBox x:Name="IpAllCheck" Content="Información detallada (/all)" Margin="0,0,12,0" />
-                        <ui:Button Content="Ver" MinWidth="96" Click="IpConfig_Click" />
+                        <CheckBox x:Name="IpAllCheck" Content="{loc:T Text='Información detallada (/all)'}" Margin="0,0,12,0" />
+                        <ui:Button Content="{loc:T Text='Ver'}" MinWidth="96" Click="IpConfig_Click" />
                     </StackPanel>
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Globe24" Header="IP pública"
-                                     Description="Consulta tu IP pública con el servicio api.ipify.org.">
-                    <ui:Button Content="Consultar" MinWidth="96" Click="PublicIp_Click" />
+                <controls:SettingRow Symbol="Globe24" Header="{loc:T Text='IP pública'}"
+                                     Description="{loc:T Text='Consulta tu IP pública con el servicio api.ipify.org.'}">
+                    <ui:Button Content="{loc:T Text='Consultar'}" MinWidth="96" Click="PublicIp_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="ArrowSync24" Header="Limpiar la caché del DNS"
-                                     Description="ipconfig /flushdns: útil si alguna página no carga después de cambiar de red.">
-                    <ui:Button Content="Limpiar" MinWidth="96" Click="FlushDns_Click" />
+                <controls:SettingRow Symbol="ArrowSync24" Header="{loc:T Text='Limpiar la caché del DNS'}"
+                                     Description="{loc:T Text='ipconfig /flushdns: útil si alguna página no carga después de cambiar de red.'}">
+                    <ui:Button Content="{loc:T Text='Limpiar'}" MinWidth="96" Click="FlushDns_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Pulse24" Header="Ping de la red"
-                                     Description="Mide la latencia de tu conexión y te dice si es buena para juegos y videollamadas.">
+                <controls:SettingRow Symbol="Pulse24" Header="{loc:T Text='Ping de la red'}"
+                                     Description="{loc:T Text='Mide la latencia de tu conexión y te dice si es buena para juegos y videollamadas.'}">
                     <StackPanel Orientation="Horizontal">
                         <ui:TextBox x:Name="PingHostBox" Text="google.com" Width="180" Margin="0,0,8,0" />
-                        <ui:Button Content="Hacer ping" Click="Ping_Click" />
+                        <ui:Button Content="{loc:T Text='Hacer ping'}" Click="Ping_Click" />
                     </StackPanel>
                 </controls:SettingRow>
 
                 <!-- Sistema -->
-                <TextBlock Text="Sistema" Style="{StaticResource GroupHeaderStyle}" />
-                <controls:SettingRow Symbol="TaskListLtr24" Header="Procesos activos"
-                                     Description="Lista de los procesos del sistema; termina procesos o árboles de procesos.">
-                    <ui:Button Content="Abrir" MinWidth="96" Click="Processes_Click" />
+                <TextBlock Text="{loc:T Text='Sistema'}" Style="{StaticResource GroupHeaderStyle}" />
+                <controls:SettingRow Symbol="TaskListLtr24" Header="{loc:T Text='Procesos activos'}"
+                                     Description="{loc:T Text='Lista de los procesos del sistema; termina procesos o árboles de procesos.'}">
+                    <ui:Button Content="{loc:T Text='Abrir'}" MinWidth="96" Click="Processes_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Trophy24" Header="Benchmark del PC (WinSAT)"
-                                     Description="Mide el rendimiento del procesador, la memoria, los gráficos y el disco. Tarda unos minutos.">
-                    <ui:Button Content="Ejecutar" MinWidth="96" Click="WinSat_Click" />
+                <controls:SettingRow Symbol="Trophy24" Header="{loc:T Text='Benchmark del PC (WinSAT)'}"
+                                     Description="{loc:T Text='Mide el rendimiento del procesador, la memoria, los gráficos y el disco. Tarda unos minutos.'}">
+                    <ui:Button Content="{loc:T Text='Ejecutar'}" MinWidth="96" Click="WinSat_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow Symbol="Key24" Header="Activar Office"
-                                     Description="Con los scripts oficiales de Office (OSPP.VBS) y tu propia clave de licencia.">
-                    <ui:Button Content="Abrir" MinWidth="96" Click="Office_Click" />
+                <controls:SettingRow Symbol="Key24" Header="{loc:T Text='Activar Office'}"
+                                     Description="{loc:T Text='Con los scripts oficiales de Office (OSPP.VBS) y tu propia clave de licencia.'}">
+                    <ui:Button Content="{loc:T Text='Abrir'}" MinWidth="96" Click="Office_Click" />
                 </controls:SettingRow>
 
                 <!-- Controladores -->
-                <TextBlock Text="Controladores" Style="{StaticResource GroupHeaderStyle}" />
-                <controls:SettingRow Symbol="Cloud24" Header="Método DriversCloud"
-                                     Description="Detecta tus controladores desde la web de DriversCloud y descarga los que falten.">
-                    <ui:Button Content="Abrir" MinWidth="96" Click="DriversCloud_Click" />
+                <TextBlock Text="{loc:T Text='Controladores'}" Style="{StaticResource GroupHeaderStyle}" />
+                <controls:SettingRow Symbol="Cloud24" Header="{loc:T Text='Método DriversCloud'}"
+                                     Description="{loc:T Text='Detecta tus controladores desde la web de DriversCloud y descarga los que falten.'}">
+                    <ui:Button Content="{loc:T Text='Abrir'}" MinWidth="96" Click="DriversCloud_Click" />
                 </controls:SettingRow>
-                <controls:SettingRow x:Name="IntelDsaRow" Symbol="DeveloperBoard24" Header="Método Intel DSA"
-                                     Description="Instala Intel Driver &amp; Support Assistant para actualizar los controladores Intel.">
-                    <ui:Button x:Name="IntelDsaButton" Content="Instalar" MinWidth="96" Click="IntelDsa_Click" />
+                <controls:SettingRow x:Name="IntelDsaRow" Symbol="DeveloperBoard24" Header="{loc:T Text='Método Intel DSA'}"
+                                     Description="{loc:T Text='Instala Intel Driver &amp; Support Assistant para actualizar los controladores Intel.'}">
+                    <ui:Button x:Name="IntelDsaButton" Content="{loc:T Text='Instalar'}" MinWidth="96" Click="IntelDsa_Click" />
                 </controls:SettingRow>
             </StackPanel>
         </StackPanel>

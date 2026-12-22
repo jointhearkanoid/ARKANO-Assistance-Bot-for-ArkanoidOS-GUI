@@ -13,7 +13,7 @@ public partial class StartupAppsPage : Page, IArkanoPage
         InitializeComponent();
         if (OsInfo.Build < 9200)
         {
-            IntroText.Text = "Desactiva los programas que no necesitas al encender el equipo. Usa el mismo mecanismo que la Configuración del sistema de Windows 7 (msconfig), así que puedes volver a activarlos aquí o desde msconfig. Los cambios se aplican en el próximo inicio de sesión.";
+            IntroText.Text = L.T("Desactiva los programas que no necesitas al encender el equipo. Usa el mismo mecanismo que la Configuración del sistema de Windows 7 (msconfig), así que puedes volver a activarlos aquí o desde msconfig. Los cambios se aplican en el próximo inicio de sesión.");
         }
     }
 
@@ -32,7 +32,7 @@ public partial class StartupAppsPage : Page, IArkanoPage
                 Source = o,
                 Name = o.Str("Name"),
                 Command = o.Str("Command"),
-                Scope = o.Str("Scope"),
+                Scope = L.Bot(o.Str("Scope")),
                 Enabled = o.Bool("Enabled"),
             }).OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             StartupList.ItemsSource = items;
@@ -40,7 +40,7 @@ public partial class StartupAppsPage : Page, IArkanoPage
         }
         catch (Exception ex)
         {
-            Operation.Show(InfoBarSeverity.Error, "No pude leer los programas de inicio", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.T("No pude leer los programas de inicio"), ex.Message);
         }
         finally
         {
@@ -62,13 +62,13 @@ public partial class StartupAppsPage : Page, IArkanoPage
             await ArkanoBotService.Instance.InvokeAsync("Set-ArkanoStartupEntryState",
                 new Dictionary<string, object> { ["Entry"] = item.Source, ["Enabled"] = enable });
             item.Enabled = enable;
-            Operation.Show(InfoBarSeverity.Success, enable ? $"{item.Name} se iniciará con Windows" : $"{item.Name} ya no se iniciará con Windows",
-                "El cambio se aplicará en el próximo inicio de sesión.");
+            Operation.Show(InfoBarSeverity.Success, enable ? L.F("{0} se iniciará con Windows", item.Name) : L.F("{0} ya no se iniciará con Windows", item.Name),
+                L.T("El cambio se aplicará en el próximo inicio de sesión."));
         }
         catch (Exception ex)
         {
             toggle.IsChecked = item.Enabled;
-            Operation.Show(InfoBarSeverity.Error, $"No pude cambiar {item.Name}", ex.Message);
+            Operation.Show(InfoBarSeverity.Error, L.F("No pude cambiar {0}", item.Name), ex.Message);
         }
         finally
         {
