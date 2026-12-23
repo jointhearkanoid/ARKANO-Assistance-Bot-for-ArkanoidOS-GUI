@@ -14,30 +14,40 @@
             <FontIcon Glyph="&#xE76B;" FontSize="14" />
         </Button>
 
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Padding="64,120,64,24" MaxWidth="960">
-            <StackPanel.ChildrenTransitions>
-                <EntranceThemeTransition FromVerticalOffset="30" IsStaggeringEnabled="True" />
-            </StackPanel.ChildrenTransitions>
+        <Grid VerticalAlignment="Center" Padding="64,40,64,24" MaxWidth="960" RowSpacing="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MaxHeight="380" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <TextBlock Style="{StaticResource OnboardingTitleStyle}" Text="{loc:T Text='Estás a un paso de empezar.'}" />
-            <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="{loc:T Text='¡Sólo falta un paso para empezar! Ahora que conoces mis funciones (y cómo mejoran gracias a mi nueva interfaz gráfica), lo último es recopilar algunos datos de tu equipo y de la edición de ArkanoidOS que tienes instalada, para trabajar mejor y adaptar las opciones disponibles a tu equipo.'}" />
-            <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="{loc:T Text='No te preocupes: tus datos no se envían a ningún sitio y, por tu seguridad, se borran cada hora (y se vuelven a recopilar cuando me abres de nuevo) o si me desinstalas.'}" />
-            <TextBlock Style="{StaticResource OnboardingBodyStyle}"
-                       Text="{loc:T Text='Haz clic en Empezar cuando quieras. ¡Yo ya estoy listo! Sólo faltas tú :)'}" />
+            <Image x:Name="Art" Source="ms-appx:///Assets/Onboarding/Ready.png" Opacity="0"
+                   AutomationProperties.AccessibilityView="Raw" ImageOpened="Art_ImageOpened" />
 
-            <Button x:Name="StartButton" Content="{loc:T Text='Empezar'}" Style="{StaticResource AccentButtonStyle}"
-                    MinWidth="120" HorizontalAlignment="Center" Margin="0,16,0,0" Click="Start_Click" />
+            <StackPanel x:Name="TextPanel" Grid.Row="1" HorizontalAlignment="Center" Spacing="16">
+                <StackPanel.ChildrenTransitions>
+                    <EntranceThemeTransition FromVerticalOffset="30" IsStaggeringEnabled="True" />
+                </StackPanel.ChildrenTransitions>
 
-            <StackPanel x:Name="CollectingPanel" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Visibility="Collapsed">
-                <ProgressRing IsActive="True" Width="20" Height="20" />
-                <TextBlock Text="{loc:T Text='Recopilando los datos de tu equipo...'}" VerticalAlignment="Center" />
+                <TextBlock Style="{StaticResource OnboardingTitleStyle}" Text="{loc:T Text='Estás a un paso de empezar.'}" />
+                <TextBlock Style="{StaticResource OnboardingBodyStyle}"
+                           Text="{loc:T Text='¡Sólo falta un paso para empezar! Ahora que conoces mis funciones (y cómo mejoran gracias a mi nueva interfaz gráfica), lo último es recopilar algunos datos de tu equipo y de la edición de ArkanoidOS que tienes instalada, para trabajar mejor y adaptar las opciones disponibles a tu equipo.'}" />
+                <TextBlock Style="{StaticResource OnboardingBodyStyle}"
+                           Text="{loc:T Text='No te preocupes: tus datos no se envían a ningún sitio y, por tu seguridad, se borran cada hora (y se vuelven a recopilar cuando me abres de nuevo) o si me desinstalas.'}" />
+                <TextBlock Style="{StaticResource OnboardingBodyStyle}"
+                           Text="{loc:T Text='Haz clic en Empezar cuando quieras. ¡Yo ya estoy listo! Sólo faltas tú :)'}" />
+
+                <Button x:Name="StartButton" Content="{loc:T Text='Empezar'}" Style="{StaticResource AccentButtonStyle}"
+                        MinWidth="120" HorizontalAlignment="Center" Margin="0,16,0,0" Click="Start_Click" />
+
+                <StackPanel x:Name="CollectingPanel" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Visibility="Collapsed">
+                    <ProgressRing IsActive="True" Width="20" Height="20" />
+                    <TextBlock Text="{loc:T Text='Recopilando los datos de tu equipo...'}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <InfoBar x:Name="ErrorBar" Severity="Warning" IsClosable="True"
+                         Title="{loc:T Text='No pude recopilar todos los datos de tu equipo'}"
+                         Message="{loc:T Text='Puedes continuar de todos modos; lo intentaré de nuevo más tarde.'}" />
             </StackPanel>
-
-            <InfoBar x:Name="ErrorBar" Severity="Warning" IsClosable="True"
-                     Title="{loc:T Text='No pude recopilar todos los datos de tu equipo'}"
-                     Message="{loc:T Text='Puedes continuar de todos modos; lo intentaré de nuevo más tarde.'}" />
-        </StackPanel>
+        </Grid>
     </Grid>
 </Page>

@@ -28,6 +28,7 @@
   "Copiar la salida": "Copy the output",
   "Anterior": "Previous",
   "Siguiente": "Next",
+  "Página {0}": "Page {0}",
   "No pude preparar el motor del bot": "I couldn't prepare the bot engine",
   "Reintentar": "Retry",
   "Optimización": "Optimization",

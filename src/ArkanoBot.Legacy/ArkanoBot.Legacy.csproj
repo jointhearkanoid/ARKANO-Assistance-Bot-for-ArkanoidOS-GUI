@@ -54,6 +54,10 @@
     <Using Include="ArkanoBot.Localization" />
     <Resource Include="..\ArkanoBot.App\Assets\AppIcon.png" Link="Assets\AppIcon.png" />
     <Resource Include="..\ArkanoBot.App\Assets\ArkanoLogo.png" Link="Assets\ArkanoLogo.png" />
+    <Resource Include="..\ArkanoBot.App\Assets\ArkanoLogoLight.png" Link="Assets\ArkanoLogoLight.png" />
+    <!-- Asistente de bienvenida: mismas ilustraciones y textos que la app WinUI. -->
+    <Resource Include="..\ArkanoBot.App\Assets\Onboarding\*.png" Link="Assets\Onboarding\%(Filename)%(Extension)" />
+    <Compile Include="..\ArkanoBot.App\Views\Onboarding\OnboardingSlide.cs" Link="Views\Onboarding\OnboardingSlide.cs" />
     <Resource Include="..\ArkanoBot.App\Assets\ArkanoBot.ico" Link="Assets\ArkanoBot.ico" />
     <!-- Logotipos de Programas (sus fuentes están en Assets\Logos\README.md de la app WinUI). -->
     <Content Include="..\ArkanoBot.App\Assets\Logos\*.png" Link="Assets\Logos\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

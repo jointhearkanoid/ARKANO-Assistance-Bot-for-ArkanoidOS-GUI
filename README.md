@@ -35,6 +35,7 @@ La GUI está en **español e inglés**. Por defecto usa el idioma de Windows (es
 * **.NET Framework 4.8**: hay que instalarlo en Windows 7 y 8.1. En Windows 7 SP1, WPF necesita además la actualización KB4019990 (`d3dcompiler_47.dll`), que el instalador sin conexión de .NET 4.8 incluye.
 * **Windows PowerShell 3.0 o posterior**: Windows 8.1 ya trae la 4.0. Windows 7 trae la 2.0, que no sirve: instala Windows Management Framework 5.1 (KB3191566). Si falta, la app lo indica al arrancar.
 * Tiene las mismas secciones que la versión WinUI: panel de control, Programas, Personalización, Optimización, Caja de herramientas, Protección del sistema y **Configuración y diagnóstico**. Lo que no existe en la versión de Windows del equipo no se ofrece, o se muestra desactivado con el motivo (por ejemplo, el modo oscuro y la transparencia necesitan Windows 10, y DISM `/RestoreHealth` necesita Windows 8).
+* El primer inicio muestra el mismo asistente de bienvenida (pantallas, ilustraciones y fundidos) que la versión WinUI.
 * Los iconos son los de WPF UI (Fluent System Icons, incluidos en la biblioteca) y no los de Segoe MDL2 Assets, una fuente que Windows 7 y 8.1 no tienen.
 * En Windows 7, los programas de inicio se activan y desactivan con el mismo método que su Configuración del sistema (msconfig), porque ese sistema no usa el del Administrador de tareas.
 

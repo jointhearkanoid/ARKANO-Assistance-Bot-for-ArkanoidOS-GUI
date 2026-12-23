@@ -7,20 +7,40 @@ namespace ArkanoBot.Views.Onboarding;
 public sealed partial class ReadyPage : Page
 {
     private bool _collectFailed;
+    private bool _leaving;
 
     public ReadyPage()
     {
         InitializeComponent();
     }
 
-    private void Back_Click(object sender, RoutedEventArgs e) =>
-        App.MainWindow?.NavigateRoot(typeof(FeaturesPage), slideFromRight: false);
+    private async void Art_ImageOpened(object sender, RoutedEventArgs e) => await Fade.InAsync(Art);
+
+    private async void Back_Click(object sender, RoutedEventArgs e)
+    {
+        if (await LeaveAsync())
+        {
+            App.MainWindow?.NavigateRoot(typeof(FeaturesPage), slideFromRight: false);
+        }
+    }
+
+    /// <summary>Oculta la página con un fundido. Devuelve false si ya se estaba saliendo.</summary>
+    private async Task<bool> LeaveAsync()
+    {
+        if (_leaving)
+        {
+            return false;
+        }
+        _leaving = true;
+        await Fade.OutAsync(Art, TextPanel);
+        return true;
+    }
 
     private async void Start_Click(object sender, RoutedEventArgs e)
     {
         if (_collectFailed)
         {
-            Finish();   // Segundo clic tras un fallo: continuar igualmente.
+            await FinishAsync();   // Segundo clic tras un fallo: continuar igualmente.
             return;
         }
 
@@ -30,7 +50,7 @@ public sealed partial class ReadyPage : Page
         try
         {
             await SystemInfoService.GetAsync(forceRefresh: true);
-            Finish();
+            await FinishAsync();
         }
         catch (Exception ex)
         {
@@ -43,8 +63,12 @@ public sealed partial class ReadyPage : Page
         }
     }
 
-    private static void Finish()
+    private async Task FinishAsync()
     {
+        if (!await LeaveAsync())
+        {
+            return;
+        }
         AppSettings.Current.OnboardingCompleted = true;
         AppSettings.Current.Save();
         App.MainWindow?.NavigateRoot(typeof(ShellPage));

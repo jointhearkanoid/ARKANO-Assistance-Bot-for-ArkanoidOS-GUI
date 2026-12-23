@@ -64,6 +64,9 @@
             </ui:NavigationView.FooterMenuItems>
         </ui:NavigationView>
 
+        <!-- Asistente de bienvenida del primer inicio (Views\Onboarding). -->
+        <ContentControl x:Name="OnboardingHost" Grid.Row="1" Focusable="False" Visibility="Collapsed" />
+
         <!-- Capa donde se muestran los diálogos de confirmación (Services\Dialogs.cs). -->
         <ui:ContentDialogHost x:Name="DialogHost" Grid.Row="0" Grid.RowSpan="2" />
     </Grid>
