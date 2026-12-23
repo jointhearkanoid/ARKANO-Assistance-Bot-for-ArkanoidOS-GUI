@@ -30,7 +30,7 @@
     <PublishTrimmed>false</PublishTrimmed>
     <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
 
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>ARKANO Assistance Bot for ArkanoidOS</Product>
     <Company>HELIOS Tech Labs</Company>
     <Copyright>© HELIOS Tech Labs. Licencia Apache 2.0.</Copyright>
