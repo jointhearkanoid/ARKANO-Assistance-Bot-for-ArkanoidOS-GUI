@@ -25,14 +25,15 @@
             <FontIcon Glyph="&#xE76B;" FontSize="14" />
         </Button>
 
-        <ContentPresenter x:Name="SlideHost" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"
-                          Margin="24,120,24,0">
-            <ContentPresenter.ContentTransitions>
-                <TransitionCollection>
-                    <ContentThemeTransition HorizontalOffset="60" />
-                </TransitionCollection>
-            </ContentPresenter.ContentTransitions>
-        </ContentPresenter>
+        <!-- La ilustración ocupa el alto que deja el texto; el conjunto queda centrado. -->
+        <Grid Grid.Column="1" VerticalAlignment="Center" Margin="24,40,24,16" RowSpacing="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MaxHeight="380" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid x:Name="ArtHost" />
+            <ContentPresenter x:Name="SlideHost" Grid.Row="1" HorizontalAlignment="Center" Opacity="0" />
+        </Grid>
 
         <Button x:Name="NextButton" Grid.Column="2" VerticalAlignment="Center"
                 Style="{StaticResource SubtleButtonStyle}" Width="40" Height="72"

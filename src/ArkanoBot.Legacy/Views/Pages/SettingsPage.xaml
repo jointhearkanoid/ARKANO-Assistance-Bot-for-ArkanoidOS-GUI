@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="clr-namespace:ArkanoBot.Localization"
+    xmlns:controls="clr-namespace:ArkanoBot.Controls"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="{loc:T Text='Configuración y diagnóstico'}"
     ScrollViewer.CanContentScroll="False">
@@ -23,6 +24,13 @@
                     <ComboBoxItem Content="English" Tag="en" />
                 </ComboBox>
             </ui:CardControl>
+
+            <controls:SettingRow Symbol="ArrowReset24" Header="{loc:T Text='Volver a mostrar el asistente de bienvenida'}"
+                                 Description="{loc:T Text='Se mostrará la próxima vez que abras ARKANO'}">
+                <ui:Button x:Name="ResetOnboardingButton" Content="{loc:T Text='Restablecer'}" Click="ResetOnboarding_Click" />
+            </controls:SettingRow>
+            <ui:InfoBar x:Name="OnboardingBar" Severity="Success" IsClosable="True" IsOpen="False" Margin="0,0,0,6"
+                        Message="{loc:T Text='El asistente de bienvenida se mostrará la próxima vez que abras ARKANO.'}" />
 
             <TextBlock Text="{loc:T Text='Este equipo'}" Style="{StaticResource GroupHeaderStyle}" />
             <ui:CardControl Header="ARKANO Assistance Bot" Margin="0,0,0,6">

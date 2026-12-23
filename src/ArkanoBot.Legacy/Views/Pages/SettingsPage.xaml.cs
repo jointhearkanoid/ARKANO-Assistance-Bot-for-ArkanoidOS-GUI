@@ -27,6 +27,9 @@ public partial class SettingsPage : Page
         }
     }
 
+    private void ResetOnboarding_Click(object sender, RoutedEventArgs e) =>
+        OnboardingBar.IsOpen = OnboardingSetting.Save(completed: false);
+
     private string EngineLine
     {
         get

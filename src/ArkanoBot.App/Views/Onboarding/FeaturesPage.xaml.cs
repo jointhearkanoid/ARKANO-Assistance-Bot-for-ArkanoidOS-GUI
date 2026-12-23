@@ -1,53 +1,86 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 
 namespace ArkanoBot.Views.Onboarding;
 
 public sealed partial class FeaturesPage : Page
 {
-    private sealed record Slide(string Title, string? Highlight, string Body);
+    private readonly OnboardingSlide[] _slides = OnboardingSlide.All;
 
-    // Textos de los Frames 2 a 6 del diseño de Figma.
-    private static Slide[] Slides =>
-    [
-        new(L.T("Todo en uno. Se acabaron las descargas manuales."), null,
-            L.T("Con sólo tenerme instalado, ¡no necesitas descargar e instalar a mano tus programas favoritos! Soy un bot casi todo en uno: instalo los programas más comunes y usados para que empieces con tu ArkanoidOS recién instalado, o para cuando necesites programas nuevos aunque lleves tiempo usándolo.\nEs tan sencillo como elegir el programa, pulsar Instalar ¡y listo! Yo me encargo del trabajo duro ;)")),
-        new(L.T("Un sistema a tu medida. Ahora más fácil que nunca."), null,
-            L.T("Atrás quedaron los días de seguir procedimientos complicados (y algunos arriesgados) para tener un Windows a tu gusto. ¿Qué te parece? ¡También soy el mecánico de tu sistema! Cosas sencillas como cambiar entre los modos oscuro y claro, los efectos de transparencia, los colores de énfasis o la fuente del sistema ahora son mucho más fáciles.\nDime qué necesitas y yo lo haré dentro del sistema sin que tengas que mover nada :)")),
-        new(L.T("De 500 MB de RAM disponibles... "), L.T("a 3 GB de RAM disponibles."),
-            L.T("Te cubro la espalda con el rendimiento de tu PC. Si te ves en un apuro, ven a mí y quitaré de en medio a esos molestos devoradores de recursos. Trabaja más, crea más, juega más, estudia más y sé más tú; preocúpate menos por arreglar los problemas de rendimiento por tu cuenta.")),
-        new(L.T("Haz que el rendimiento de tu PC sea un plus. Una caja de herramientas siempre a mano."), null,
-            L.T("¿Sabías que tu Windows esconde en sus entrañas herramientas utilísimas para sacarle el máximo partido? Pues... ¡las he reunido en una práctica caja de herramientas! También la dejo en tus manos, para que la uses a través de mí cuando la necesites.\n¡Las funciones avanzadas de tu PC no tienen por qué ser exclusivas ni difíciles de encontrar!")),
-        new(L.T("Siempre a salvo de los imprevistos. Así debe ser tu experiencia con ArkanoidOS."), null,
-            L.T("¡Quien usa bien ArkanoidOS siempre va un paso por delante de los desastres y los imprevistos! Y como tu asistente dentro del sistema, eso también es parte de mi misión. Por eso te doy una forma rápida y fácil de activar la Protección del sistema: así puedes crear puntos de restauración y usarlos para recuperar tu PC si algo que yo haga causa estragos, si de pronto entra un virus o si algo sale mal por accidente y el sistema falla.\n\n¡Un dúo dinámico siempre por delante de los desastres!")),
-    ];
-
-    private int _index = -1;
+    private int _index = -1;    // Diapositiva elegida
+    private int _shown = -1;    // Diapositiva en pantalla (va por detrás durante el fundido)
+    private bool _changing;
+    private bool _leaving;
 
     public FeaturesPage()
     {
         InitializeComponent();
+        // Todas se cargan al entrar, para que ninguna aparezca a mitad del fundido.
+        foreach (var slide in _slides)
+        {
+            var art = new Image
+            {
+                Source = new BitmapImage(new Uri($"ms-appx:///Assets/Onboarding/{slide.Art}.png")),
+                Opacity = 0,
+            };
+            AutomationProperties.SetAccessibilityView(art, AccessibilityView.Raw);   // Decorativa
+            ArtHost.Children.Add(art);
+        }
         Loaded += (_, _) => { ShowSlide(0); Focus(FocusState.Programmatic); };
     }
 
-    private void ShowSlide(int index)
+    private async void ShowSlide(int index)
     {
-        if (index == _index)
+        if (index == _index || _leaving)
         {
             return;
         }
         _index = index;
-        SlideHost.Content = BuildSlide(Slides[index]);
         if (Pager.SelectedPageIndex != index)
         {
             Pager.SelectedPageIndex = index;
         }
+        if (_changing)
+        {
+            return;   // El fundido en curso mostrará la última diapositiva elegida.
+        }
+
+        _changing = true;
+        if (_shown >= 0)
+        {
+            await Fade.OutAsync(ArtHost.Children[_shown], SlideHost);
+        }
+        _changing = false;
+        if (_leaving)
+        {
+            return;
+        }
+        _shown = _index;
+        SlideHost.Content = BuildSlide(_slides[_shown]);
+        await Fade.InAsync(ArtHost.Children[_shown], SlideHost);
     }
 
-    private FrameworkElement BuildSlide(Slide slide)
+    private async void Leave(Type page, bool slideFromRight)
+    {
+        if (_leaving)
+        {
+            return;
+        }
+        _leaving = true;
+        if (_shown >= 0)
+        {
+            await Fade.OutAsync(ArtHost.Children[_shown], SlideHost);
+        }
+        App.MainWindow?.NavigateRoot(page, slideFromRight: slideFromRight);
+    }
+
+    private FrameworkElement BuildSlide(OnboardingSlide slide)
     {
         var title = new TextBlock { Style = (Style)Application.Current.Resources["OnboardingTitleStyle"] };
         title.Inlines.Add(new Run { Text = slide.Title });
@@ -84,7 +117,7 @@ public sealed partial class FeaturesPage : Page
     {
         if (_index == 0)
         {
-            App.MainWindow?.NavigateRoot(typeof(WelcomePage), slideFromRight: false);
+            Leave(typeof(WelcomePage), slideFromRight: false);
         }
         else
         {
@@ -94,9 +127,9 @@ public sealed partial class FeaturesPage : Page
 
     private void GoNext()
     {
-        if (_index == Slides.Length - 1)
+        if (_index == _slides.Length - 1)
         {
-            App.MainWindow?.NavigateRoot(typeof(ReadyPage));
+            Leave(typeof(ReadyPage), slideFromRight: true);
         }
         else
         {
